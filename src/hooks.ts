@@ -16,12 +16,14 @@ export type Route =
   | { name: 'ward' }
   | { name: 'bed'; id: string }
   | { name: 'handover' }
+  | { name: 'alerts' }
   | { name: 'print'; id: string }
 
 function parse(hash: string): Route {
   const m = hash.match(/^#\/(bed|print)\/([\w-]+)/)
   if (m) return { name: m[1] as 'bed' | 'print', id: m[2] }
   if (hash.startsWith('#/handover')) return { name: 'handover' }
+  if (hash.startsWith('#/alerts')) return { name: 'alerts' }
   return { name: 'ward' }
 }
 

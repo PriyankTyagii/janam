@@ -4,6 +4,7 @@ import type { Route } from '../hooks'
 import { clock } from '../lib/clock'
 import { updateSettings, useSettings } from '../store/settings'
 import { useUI } from '../store/ui'
+import { openAlerts, useWard } from '../store/ward'
 import type { LangCode } from '../types'
 
 /** Mark: a labour-progress curve rising to a dot (the baby), over the alert line. */
@@ -19,7 +20,10 @@ export function Logo() {
 }
 
 function Tabs({ route, className = '' }: { route: Route; className?: string }) {
-  const tab = (name: string, href: string, active: boolean) => (
+  const ward = useWard()
+  const open = openAlerts(ward)
+  const red = open.some((a) => a.severity === 'red')
+  const tab = (name: string, href: string, active: boolean, badge = 0) => (
     <a
       href={href}
       aria-current={active ? 'page' : undefined}
@@ -28,11 +32,17 @@ function Tabs({ route, className = '' }: { route: Route; className?: string }) {
       }`}
     >
       {name}
+      {badge > 0 && (
+        <span data-testid="alert-badge" className={`num ml-1.5 grid h-5 min-w-5 place-items-center rounded-full px-1 text-[12px] font-bold text-white ${red ? 'bg-crit' : 'bg-watch-line'}`}>
+          {badge}
+        </span>
+      )}
     </a>
   )
   return (
     <nav aria-label="Views" className={`flex rounded-[14px] bg-raised p-1 ${className}`}>
       {tab('Ward', '#/', route.name === 'ward' || route.name === 'bed' || route.name === 'print')}
+      {tab('Alerts', '#/alerts', route.name === 'alerts', open.length)}
       {tab('Handover', '#/handover', route.name === 'handover')}
     </nav>
   )
@@ -49,7 +59,7 @@ export function Header({ route, onSettings }: { route: Route; onSettings: () => 
           <Logo />
           <span className="text-[1.35rem] font-bold tracking-tight">Janam</span>
         </a>
-        <Tabs route={route} className="ml-4 hidden w-64 sm:flex" />
+        <Tabs route={route} className="ml-4 hidden w-[22rem] sm:flex" />
         <div className="ml-auto flex items-center gap-2">
           <label className="sr-only" htmlFor="lang">Reply language</label>
           <select
