@@ -202,6 +202,11 @@ function DoctorAlerts() {
       </label>
       {on && (
         <div className="mt-3 space-y-3 text-[15px]">
+          <label className="block">
+            <span className="font-semibold">Ward code</span>
+            <span className="block text-[14px] text-ink-2">Use the same code on every nurse’s phone and the station board so they share one ward.</span>
+            <input className="field num mt-1" data-testid="ward-code" value={s.notifyTopic} onChange={(e) => updateSettings({ notifyTopic: e.target.value.trim().replace(/[^\w-]/g, '') })} />
+          </label>
           <ol className="list-decimal space-y-1 pl-5 text-ink-2">
             <li>On the doctor’s phone, install the free <span className="font-semibold text-ink">ntfy</span> app.</li>
             <li>
