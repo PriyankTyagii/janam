@@ -100,6 +100,7 @@ await page.setViewportSize({ width: 430, height: 932 })
 // ---- Live ward with typed commands (same engine as voice) ----
 await page.getByTestId('exit-demo').click()
 async function say(text) {
+  await page.keyboard.press('Escape') // close a referral panel left open by a red alert
   await page.getByLabel('Settings').click()
   await page.getByTestId('typed-command').fill(text)
   await page.getByTestId('typed-command').press('Enter')
@@ -132,6 +133,41 @@ ok(`delivered: "${r}"`)
 await page.getByTestId('print-link').click()
 await page.getByTestId('print-view').waitFor()
 ok('printable partograph opens')
+
+// ---- Alert lifecycle: badge, acknowledge by voice ----
+await page.goto(`${BASE}?mute=1#/`)
+await say('new patient bed 120 five centimetre')
+await say('skip')
+await say('bed 120 dhadkan 178')
+await page.locator('[data-testid="alert-badge"]:visible').waitFor()
+ok(`alert badge shows ${await page.locator('[data-testid="alert-badge"]:visible').textContent()} open`)
+await page.goto(`${BASE}?mute=1#/alerts`)
+await page.getByTestId('open-alert-120').waitFor()
+ok('3-digit bed 120 alert listed on the Alerts screen')
+r = await say('bed 120 dekh liya')
+if (!/acknowledged|देख लिया/.test(r ?? '')) fail(`ack: ${r}`)
+else ok(`acknowledged by voice: "${r}"`)
+if (await page.getByTestId('alert-badge').count()) fail('badge should clear after acknowledging')
+else ok('alert badge cleared')
+
+// ---- Doctor push notification through ntfy (network; opt in with E2E_NTFY=1) ----
+if (process.env.E2E_NTFY) {
+  await page.getByLabel('Settings').click()
+  await page.getByTestId('doctor-alerts-toggle').check()
+  const topic = await page.getByTestId('notify-topic').textContent()
+  await page.keyboard.press('Escape')
+  await say('new patient bed 7 six centimetre')
+  await say('skip')
+  await say('bed 7 meconium liquor')
+  await say('bed 7 dekh liya')
+  await page.waitForTimeout(2500)
+  const res = await fetch(`https://ntfy.sh/${topic}/json?poll=1&since=10m`)
+  const titles = (await res.text()).trim().split('\n').filter(Boolean).map((l) => JSON.parse(l).title)
+  if (!titles.some((t) => /Bed 7, meconium/.test(t))) fail(`doctor push missing; got ${JSON.stringify(titles)}`)
+  else ok(`doctor push delivered: "${titles.find((t) => /Bed 7, meconium/.test(t))}"`)
+  if (!titles.some((t) => /Bed 7 alert acknowledged/.test(t))) fail('acknowledgement push missing')
+  else ok('acknowledgement push delivered')
+}
 
 if (errors.length) fail(`console errors:\n${errors.join('\n')}`)
 await browser.close()
