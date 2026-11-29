@@ -1,0 +1,124 @@
+// End-to-end check: open the built app, run Demo mode start to finish, and verify
+// the partograph draws, the action-line alert fires and the referral panel opens.
+// Then exercise a few typed commands on the live ward.
+// Usage: npm run build && npx vite preview --port 4173 & node scripts/e2e.mjs
+import { chromium } from 'playwright'
+import { mkdirSync } from 'node:fs'
+
+const BASE = process.env.BASE_URL ?? 'http://localhost:4173/'
+const SHOTS = process.env.SHOTS ?? 'docs'
+mkdirSync(SHOTS, { recursive: true })
+
+const fail = (msg) => {
+  console.error(`FAIL: ${msg}`)
+  process.exitCode = 1
+}
+const ok = (msg) => console.log(`ok: ${msg}`)
+
+const browser = await chromium.launch()
+const page = await browser.newPage({ viewport: { width: 430, height: 932 }, deviceScaleFactor: 2 })
+const errors = []
+page.on('pageerror', (e) => errors.push(e.message))
+page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+
+await page.goto(`${BASE}?mute=1#/`)
+await page.evaluate(() => localStorage.clear())
+await page.reload()
+await page.getByTestId('disclaimer').waitFor()
+ok('app loaded, disclaimer visible')
+
+// ---- Demo mode ----
+await page.getByTestId('run-demo').click()
+await page.getByTestId('bed-card-1').waitFor({ timeout: 15000 })
+ok('demo admitted Bed 1')
+
+// Mid-demo: Bed 2 should go amber after crossing the alert line
+await page.waitForSelector('[data-testid="bed-card-2"][data-status="amber"]', { timeout: 30000 })
+ok('Bed 2 crossed the alert line (amber)')
+await page.screenshot({ path: `${SHOTS}/ward-mid-demo.png` })
+
+// Range check prompt
+await page.waitForFunction(() => document.querySelector('[data-testid="reply"]')?.textContent?.includes('140'), null, { timeout: 30000 })
+ok('range check asked back about 14 vs 140')
+
+// Finale: referral sheet opens after the action line is crossed
+await page.getByTestId('referral-sheet').waitFor({ timeout: 60000 })
+ok('referral panel opened')
+const href = await page.getByTestId('whatsapp-link').getAttribute('href')
+if (!href?.startsWith('https://wa.me/?text=')) fail(`bad WhatsApp link: ${href}`)
+else ok('WhatsApp share link is pre-filled')
+const reply = await page.getByTestId('reply').textContent()
+if (!/action line/i.test(reply ?? '')) fail(`spoken alert missing action line: ${reply}`)
+else ok(`spoken alert: "${reply}"`)
+await page.screenshot({ path: `${SHOTS}/referral.png` })
+
+// Wait for demo to finish
+await page.getByTestId('exit-demo').waitFor()
+await page.waitForFunction(() => !document.querySelector('[data-testid="voice-status"]')?.textContent?.startsWith('Demo, step'), null, { timeout: 30000 })
+await page.keyboard.press('Escape')
+
+// Chart view (the demo navigated to Bed 2 on "Read Bed 2")
+await page.getByTestId('bed-view').waitFor()
+const marks = await page.locator('[data-testid="partograph-chart"] .recharts-scatter-symbol, [data-testid="partograph-chart"] .recharts-symbols').count()
+const lines = await page.locator('[data-testid="partograph-chart"] .recharts-reference-line').count()
+if (lines < 2) fail(`expected alert + action lines, found ${lines} reference lines`)
+else ok(`partograph drew ${lines} reference lines and ${marks} dilation marks`)
+const lineStatus = await page.getByTestId('line-status').textContent()
+if (!/action line/i.test(lineStatus ?? '')) fail(`line status: ${lineStatus}`)
+else ok('chart reports the action line')
+await page.screenshot({ path: `${SHOTS}/partograph.png`, fullPage: true })
+
+await page.goto(`${BASE}?mute=1#/`)
+await page.waitForSelector('[data-testid="bed-card-2"][data-status="red"]', { timeout: 10000 })
+ok('Bed 2 card is red on the ward')
+if ((await page.getByTestId('bed-card-1').getAttribute('data-status')) !== 'green') fail('Bed 1 should end on track (green)')
+else ok('Bed 1 ends on track (green)')
+await page.waitForTimeout(1800)
+await page.screenshot({ path: `${SHOTS}/ward-final.png` })
+await page.getByLabel('Switch to day mode').click()
+await page.waitForTimeout(300)
+await page.screenshot({ path: `${SHOTS}/ward-day.png` })
+await page.getByLabel('Switch to night mode').click()
+
+// Desktop screenshot for the README
+await page.setViewportSize({ width: 1280, height: 860 })
+await page.waitForTimeout(300)
+await page.screenshot({ path: `${SHOTS}/ward-desktop.png` })
+await page.setViewportSize({ width: 430, height: 932 })
+
+// ---- Live ward with typed commands (same engine as voice) ----
+await page.getByTestId('exit-demo').click()
+async function say(text) {
+  await page.getByLabel('Settings').click()
+  await page.getByTestId('typed-command').fill(text)
+  await page.getByTestId('typed-command').press('Enter')
+  await page.waitForTimeout(400)
+  return page.getByTestId('reply').textContent()
+}
+let r = await say('New patient Bed 3, active labour, four centimetre')
+if (!/Bed 3|बेड 3/.test(r ?? '')) fail(`admit reply: ${r}`)
+else ok(`admit: "${r}"`)
+r = await say('Bed 3, chhe centimetre, dhadkan 140, das minute mein teen contraction, BP 120 by 80')
+if (!/6 centimetre/.test(r ?? '') || !/FHR 140/.test(r ?? '') || !/120 by 80/.test(r ?? '')) fail(`reading reply: ${r}`)
+else ok(`reading: "${r}"`)
+r = await say('dhadkan 170')
+if (!/मान लिया|Assuming/.test(r ?? '')) fail(`single-bed assumption: ${r}`)
+else ok(`assumed the only bed: "${r}"`)
+await page.waitForSelector('[data-testid="bed-card-3"][data-status="red"]')
+ok('FHR 170 turned Bed 3 red')
+await page.keyboard.press('Escape')
+r = await say('galat hai')
+if (!/हटा|removed/.test(r ?? '')) fail(`undo: ${r}`)
+else ok(`undo: "${r}"`)
+await page.waitForSelector('[data-testid="bed-card-3"][data-status="green"]')
+ok('undo restored green status')
+r = await say('Bed 3 delivered, 3:40, baby girl, cried at birth')
+await page.getByTestId('delivered-banner').waitFor()
+ok(`delivered: "${r}"`)
+await page.getByTestId('print-link').click()
+await page.getByTestId('print-view').waitFor()
+ok('printable partograph opens')
+
+if (errors.length) fail(`console errors:\n${errors.join('\n')}`)
+await browser.close()
+console.log(process.exitCode ? 'E2E FAILED' : 'E2E PASSED')
