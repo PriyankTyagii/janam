@@ -114,6 +114,7 @@ else ok(`admit: "${r}"`)
 r = await say('Bed 3, chhe centimetre, dhadkan 140, das minute mein teen contraction, BP 120 by 80')
 if (!/6 centimetre/.test(r ?? '') || !/FHR 140/.test(r ?? '') || !/120 by 80/.test(r ?? '')) fail(`reading reply: ${r}`)
 else ok(`reading: "${r}"`)
+await say('skip') // close the follow-up so the next line tests the single-bed assumption
 r = await say('dhadkan 170')
 if (!/मान लिया|Assuming/.test(r ?? '')) fail(`single-bed assumption: ${r}`)
 else ok(`assumed the only bed: "${r}"`)
