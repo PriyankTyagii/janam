@@ -25,7 +25,10 @@ export interface DemoStep {
 
 export const DEMO_STEPS: DemoStep[] = [
   { at: 0.0, say: 'Janam, new patient Bed 1, active labour, chaar centimetre' },
-  { at: 0.3, say: 'Bed 1, dhadkan 142, das minute mein do contraction, BP 118 by 76' },
+  // No bed number: Janam knows it is answering its own follow-up for Bed 1.
+  { at: 0.2, say: 'dhadkan 142, das minute mein do contraction, BP 118 by 76' },
+  // ...and it asked how long the contractions last.
+  { at: 0.3, say: 'chaalis second' },
   { at: 0.7, say: 'Bed 2, paanch centimetre, dhadkan 138, liquor clear' },
   { at: 1.1, say: 'Bed 1, dhadkan 14' },
   { at: 1.2, say: 'haan' },
