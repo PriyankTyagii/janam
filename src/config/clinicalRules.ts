@@ -36,6 +36,11 @@ export const CLINICAL_RULES = {
   dilationReminderHours: 4,
   /** Minimum gap before the same reminder is spoken again. */
   reminderRepeatMinutes: 10,
+
+  /** PLACEHOLDER: needs clinical review. Repeat an unacknowledged red alert aloud this often. */
+  alertRepeatMinutes: 5,
+  /** PLACEHOLDER: needs clinical review. Notify the doctor again if still unacknowledged after this. */
+  escalateAfterMinutes: 10,
 } as const
 
 /**
