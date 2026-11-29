@@ -1,11 +1,11 @@
 import { clock } from '../lib/clock'
-import type { Delivery, FieldKey, Patient, Reading, ReadingFields, WardState } from '../types'
+import type { Alert, AlertEvent, Delivery, FieldKey, Patient, Reading, ReadingFields, WardState } from '../types'
 import { createStore, loadJSON, useStore } from './store'
 
 const KEYS = { live: 'janam:ward', demo: 'janam:demo' } as const
 let mode: keyof typeof KEYS = 'live'
 
-const EMPTY: WardState = { patients: [], undo: [] }
+const EMPTY: WardState = { patients: [], undo: [], alerts: [] }
 
 export const ward = createStore<WardState>(loadJSON(KEYS.live, EMPTY), () => KEYS[mode])
 
@@ -70,6 +70,7 @@ export function admit(bed: number, fields: Partial<ReadingFields>, transcript?: 
     p.readings.push({ ...EMPTY_FIELDS, ...fields, id: uid(), time: at, lowConfidence: [], transcript })
   }
   ward.set((s) => ({
+    ...s,
     patients: [...s.patients.map((x) => (x.id === existing?.id ? { ...x, status: 'closed' as const } : x)), p],
     undo: [...s.undo, { kind: 'admit', patientId: p.id, replacedId: existing?.id }],
   }))
@@ -85,6 +86,7 @@ export function addReading(
 ): Reading {
   const r: Reading = { ...EMPTY_FIELDS, ...fields, id: uid(), time: at, lowConfidence, transcript }
   ward.set((s) => ({
+    ...s,
     patients: s.patients.map((p) => (p.id === patientId ? { ...p, readings: [...p.readings, r] } : p)),
     undo: [...s.undo, { kind: 'reading', patientId, readingId: r.id }],
   }))
@@ -112,7 +114,7 @@ export function undoLast(): number | null {
   } else {
     patients = patients.map((x) => (x.id === last.patientId ? { ...x, status: 'active' as const, delivery: undefined } : x))
   }
-  ward.set({ patients, undo: s.undo.slice(0, -1) })
+  ward.set({ ...s, patients, undo: s.undo.slice(0, -1) })
   return p?.bed ?? null
 }
 
@@ -127,4 +129,32 @@ export function markReminder(patientId: string, kind: string, at = clock.now()) 
 
 export function clearWard() {
   ward.set(EMPTY)
+}
+
+/** Record newly raised alerts as events (the audit trail). */
+export function raiseAlerts(p: Patient, alerts: Alert[], at = clock.now()) {
+  if (!alerts.length) return
+  const events: AlertEvent[] = alerts.map((a) => ({
+    id: uid(), patientId: p.id, bed: p.bed, key: a.key, code: a.code, severity: a.severity, message: a.message,
+    raisedAt: at, raisedReal: Date.now(), notified: [],
+  }))
+  ward.set((s) => ({ ...s, alerts: [...(s.alerts ?? []), ...events] }))
+}
+
+/** Alerts still waiting for someone to acknowledge them (only for women still in labour). */
+export function openAlerts(s = ward.get()): AlertEvent[] {
+  const active = new Set(s.patients.filter((p) => p.status === 'active').map((p) => p.id))
+  return (s.alerts ?? []).filter((a) => !a.ackAt && active.has(a.patientId))
+}
+
+/** Acknowledge every open alert for a bed. Returns how many were closed. */
+export function acknowledgeBed(bed: number, at = clock.now()): number {
+  const ids = new Set(openAlerts().filter((a) => a.bed === bed).map((a) => a.id))
+  if (!ids.size) return 0
+  ward.set((s) => ({ ...s, alerts: s.alerts.map((a) => (ids.has(a.id) ? { ...a, ackAt: at } : a)) }))
+  return ids.size
+}
+
+export function patchAlert(id: string, patch: Partial<AlertEvent>) {
+  ward.set((s) => ({ ...s, alerts: s.alerts.map((a) => (a.id === id ? { ...a, ...patch } : a)) }))
 }

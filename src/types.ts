@@ -54,9 +54,29 @@ export type UndoAction =
   | { kind: 'admit'; patientId: string; replacedId?: string }
   | { kind: 'deliver'; patientId: string }
 
+/** One raised alert, kept as an audit trail: when raised, who was told, when acknowledged. */
+export interface AlertEvent {
+  id: string
+  patientId: string
+  bed: number
+  key: string
+  code: Alert['code']
+  severity: Severity
+  message: string
+  /** App-clock time (virtual in Demo mode). */
+  raisedAt: number
+  /** Real wall-clock time, for repeat and escalation timers. */
+  raisedReal: number
+  ackAt?: number
+  /** Wall-clock times the on-call doctor was notified. */
+  notified: number[]
+  lastRepeatReal?: number
+}
+
 export interface WardState {
   patients: Patient[]
   undo: UndoAction[]
+  alerts: AlertEvent[]
 }
 
 export type Severity = 'amber' | 'red'

@@ -59,7 +59,7 @@ function seed(base: number): WardState {
       r(-0.5, { fhr_bpm: 138, contractions_per_10min: 3, contraction_duration_sec: 30, bp_systolic: 120, bp_diastolic: 78 }),
     ],
   }
-  return { patients: [bed2], undo: [] }
+  return { patients: [bed2], undo: [], alerts: [] }
 }
 
 let cancelled = false
