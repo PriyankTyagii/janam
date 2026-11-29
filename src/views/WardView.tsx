@@ -1,4 +1,7 @@
+import { useState } from 'react'
 import { BedCard } from '../components/BedCard'
+import { BedRow } from '../components/BedRow'
+import { dueChecks } from '../lib/checks'
 import { StatusIcon } from '../components/StatusChip'
 import { runDemo } from '../demo/demo'
 import { clockTime, useNow } from '../hooks'
@@ -97,11 +100,7 @@ export function WardView() {
         </section>
       )}
 
-      <div className="grid gap-4 md:grid-cols-2">
-        {active.map((p) => (
-          <BedCard key={p.id} p={p} now={now} highlight={ui.lastUpdated === p.id} />
-        ))}
-      </div>
+      {active.length > 0 && <BedList active={active} now={now} highlight={ui.lastUpdated} />}
 
       {delivered.length > 0 && (
         <section>
@@ -123,5 +122,87 @@ export function WardView() {
         </section>
       )}
     </div>
+  )
+}
+
+type Filter = 'all' | 'red' | 'amber' | 'due'
+
+/** Cards for a small ward; a filterable, searchable list once there are many beds. */
+function BedList({ active, now, highlight }: { active: ReturnType<typeof useWard>['patients']; now: number; highlight: string | null }) {
+  const [filter, setFilter] = useState<Filter>('all')
+  const [query, setQuery] = useState('')
+  const [view, setView] = useState<'auto' | 'cards' | 'list'>('auto')
+  const many = active.length > 12
+  const list = view === 'list' || (view === 'auto' && many)
+  const counts = {
+    all: active.length,
+    red: active.filter((p) => patientStatus(p) === 'red').length,
+    amber: active.filter((p) => patientStatus(p) === 'amber').length,
+    due: active.filter((p) => dueChecks(p, now).length > 0).length,
+  }
+  const shown = active.filter((p) => {
+    if (query.trim() && !String(p.bed).startsWith(query.trim())) return false
+    if (filter === 'red') return patientStatus(p) === 'red'
+    if (filter === 'amber') return patientStatus(p) === 'amber'
+    if (filter === 'due') return dueChecks(p, now).length > 0
+    return true
+  })
+  const chip = (f: Filter, label: string) => (
+    <button
+      type="button"
+      onClick={() => setFilter(f)}
+      aria-pressed={filter === f}
+      data-testid={`filter-${f}`}
+      className={`chip min-h-10 border ${filter === f ? 'border-transparent bg-ink text-bg' : 'border-line bg-paper text-ink'}`}
+    >
+      {label} <span className="num opacity-70">{counts[f]}</span>
+    </button>
+  )
+  return (
+    <section className="space-y-3" aria-label="Beds">
+      {(many || filter !== 'all' || query) && (
+        <div className="flex flex-wrap items-center gap-2">
+          {chip('all', 'All')}
+          {chip('red', 'Needs review')}
+          {chip('amber', 'Watch')}
+          {chip('due', 'Checks due')}
+          <input
+            type="search"
+            inputMode="numeric"
+            aria-label="Find a bed"
+            placeholder="Bed no."
+            data-testid="bed-search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value.replace(/\D/g, ''))}
+            className="field !min-h-10 !w-28"
+          />
+          <button type="button" className="btn btn-secondary !min-h-10 ml-auto" onClick={() => setView(list ? 'cards' : 'list')}>
+            {list ? 'Show cards' : 'Show list'}
+          </button>
+        </div>
+      )}
+      {list ? (
+        <ul className="card divide-y divide-line overflow-hidden" data-testid="bed-list">
+          <li aria-hidden className="hidden grid-cols-[4rem_1.4fr_repeat(3,5.5rem)_1fr] gap-3 px-4 py-2 text-[13px] font-semibold text-ink-2 sm:grid">
+            <span>Bed</span>
+            <span>Alerts</span>
+            <span>Cervix</span>
+            <span>FHR</span>
+            <span>BP</span>
+            <span className="text-right">Next check</span>
+          </li>
+          {shown.map((p) => (
+            <BedRow key={p.id} p={p} now={now} />
+          ))}
+        </ul>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2">
+          {shown.map((p) => (
+            <BedCard key={p.id} p={p} now={now} highlight={highlight === p.id} />
+          ))}
+        </div>
+      )}
+      {!shown.length && <p className="card p-5 text-ink-2">No beds match. Clear the filter or search.</p>}
+    </section>
   )
 }
