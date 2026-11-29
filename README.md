@@ -19,12 +19,15 @@ Janam turns the partograph into a conversation. The phone sits on a stand an arm
 | “**Janam**” (or presses the big mic button) | Beeps and shows a pulsing mic |
 | “New patient Bed 3, active labour, four centimetre” | “Bed 3 admitted, 4 centimetre, chart started.” |
 | “Bed 3, chhe centimetre, dhadkan 140, das minute mein teen contraction, BP 120 by 80” | Extracts the fields, plots the partograph and confirms in one short sentence in the selected language |
-| A reading that crosses a threshold | Turns the card red, speaks the alert and opens **Send referral**: an English summary with a pre-filled WhatsApp link |
+| (right after a save) | Asks for what is missing or overdue on the WHO schedule: “Bed 3, how long do the contractions last?” or “BP and temperature also due”. The nurse answers without repeating the bed, or says “skip” |
+| A reading that crosses a threshold | Turns the card red, speaks the alert, pushes it to the on-call doctor’s phone and opens **Send referral**: an English summary with a pre-filled WhatsApp link |
+| “Bed 3, dekh liya” | Acknowledges the alert. Unacknowledged red alerts are repeated aloud every 5 minutes and escalated to the doctor again after 10 |
 | (FHR older than 30 min, or dilation older than 4 h) | Speaks a reminder |
 | “Read Bed 2” | Speaks the latest values and the trend, and opens that chart |
 | “Handover” | Speaks a summary of all beds (about 20 seconds) and shows it |
 | “Bed 1 delivered, 3:40, baby girl, cried at birth” | Closes the chart and offers a printable partograph (print or save as PDF) |
-| “Undo” / “galat hai” | Removes the last entry and says so |
+| “Undo” / “galat hai” | Removes the last entry and says so. Alerts it raised are marked retracted, never silently deleted |
+| “Report” | Speaks the shift summary and opens the shift report |
 
 **Alerts are plain code, not AI.** The thresholds are in [`src/config/clinicalRules.ts`](src/config/clinicalRules.ts), each marked *PLACEHOLDER: needs clinical review*:
 
@@ -35,6 +38,20 @@ Janam turns the partograph into a conversation. The phone sits on a stand an arm
 - BP of 140/90 or more
 - temperature of 37.5 °C or more
 - meconium-stained liquor
+
+## Built for a real hospital, not just a notetaker
+
+| Problem on a real ward | What Janam does |
+|---|---|
+| The nurse forgets a check | After every save it asks for missing details and anything overdue on the partograph schedule (heart rate every 30 min, BP every 4 h, temperature every 2 h, exam every 4 h). Each card shows exactly what is due |
+| An alert is heard by no one | Every alert is logged and stays open until someone says “dekh liya” or taps Acknowledge. Open alerts are repeated aloud and badged on every screen |
+| The doctor is not on the ward | Push notification to the on-call doctor’s phone (free ntfy app) for every alert, again if still unacknowledged after 10 minutes, and when it is acknowledged. Self-hostable inside the hospital network |
+| Many nurses, many phones | Every phone on the same ward code feeds one live **Station board** for the nurses’ station or the doctor |
+| 200 beds | Filter by needs review, watch or checks due, search by bed number, compact list view. 3-digit and ordinal beds (“bed 150”, “teesra bed”) by voice. Tested: 200 beds render in under 200 ms with no UI freezes |
+| Accountability | Every entry and acknowledgement is stamped with the nurse on duty. The **Shift report** shows checks done on schedule per bed, every alert with notify and acknowledge times, and the full audit trail of what was heard. Print or download as CSV |
+
+![Station board: two nurses' phones on one ward](docs/station-board.png)
+![A 200-bed ward filtered to beds that need review](docs/ward-200-needs-review.png)
 
 ## Noise and mixed language
 
@@ -69,7 +86,10 @@ You can also paste keys into **Settings** in the app. They are stored only in th
 ```bash
 npm test          # unit tests: number normaliser, parser, range checks, alert rules
 npm run build     # type-check + production build
-npx vite preview --port 4173 & npm run e2e   # Playwright: runs Demo mode end to end
+npx vite preview --port 4173 & npm run e2e   # Playwright: Demo mode, voice flows, alerts, report
+npm run stress                                # 200-bed ward: render time, freezes, filters, voice
+node scripts/multidevice.mjs                  # two phones and a station board on one ward code
+E2E_NTFY=1 npm run e2e                        # also checks a real push reaches the doctor's topic
 ```
 
 ## Tech stack
