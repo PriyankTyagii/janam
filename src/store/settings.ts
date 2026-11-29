@@ -7,6 +7,10 @@ export interface Settings {
   wakeWord: boolean
   sarvamKey: string
   llmKey: string
+  /** ntfy topic the on-call doctor subscribes to. Empty = doctor alerts off. */
+  notifyTopic: string
+  /** ntfy server; a hospital can self-host one inside its network. */
+  notifyServer: string
 }
 
 const DEFAULTS: Settings = {
@@ -15,6 +19,8 @@ const DEFAULTS: Settings = {
   wakeWord: true,
   sarvamKey: '',
   llmKey: '',
+  notifyTopic: '',
+  notifyServer: 'https://ntfy.sh',
 }
 
 export const settings = createStore<Settings>(loadJSON('janam:settings', DEFAULTS), () => 'janam:settings')
