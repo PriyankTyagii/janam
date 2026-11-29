@@ -82,6 +82,16 @@ export function Header({ route, onSettings }: { route: Route; onSettings: () => 
       <div className="mx-auto max-w-5xl px-4 pb-3 lg:hidden">
         <Tabs route={route} />
       </div>
+      {ui.demo.running && ui.demo.note && (
+        <div className="border-t border-brand/20 bg-brand text-brand-ink" aria-live="polite" data-testid="demo-caption">
+          <div className="mx-auto flex max-w-5xl items-start gap-3 px-4 py-3">
+            <span className="num mt-0.5 shrink-0 rounded-full bg-brand-ink/15 px-2.5 py-0.5 text-[13px] font-semibold">
+              {ui.demo.step}/{ui.demo.total}
+            </span>
+            <p className="text-[16px] font-medium leading-snug">{ui.demo.note}</p>
+          </div>
+        </div>
+      )}
       {inDemo && (
         <div className="border-t border-line bg-brand-tint">
           <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2">

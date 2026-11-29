@@ -12,7 +12,8 @@ export interface UIState {
   referralFor: string | null
   /** Patient id that was just updated (for a brief highlight). */
   lastUpdated: string | null
-  demo: { running: boolean; step: number; total: number }
+  /** note: caption for the audience while the demo plays. */
+  demo: { running: boolean; step: number; total: number; note?: string }
   micError: string | null
   /** Shown when the handover view is opened by voice. */
   handover: string
