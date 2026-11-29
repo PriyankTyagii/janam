@@ -55,3 +55,17 @@ export const RANGES = {
 } as const
 
 export type RangedField = keyof typeof RANGES
+
+/**
+ * How often each observation is due on the WHO modified partograph.
+ * Used to ask the nurse about anything forgotten or overdue.
+ * PLACEHOLDER: needs clinical review (intervals vary by protocol).
+ */
+export const OBSERVATION_SCHEDULE = [
+  { field: 'fhr_bpm', label: 'heart rate', everyMinutes: 30 },
+  { field: 'contractions_per_10min', label: 'contractions', everyMinutes: 30 },
+  { field: 'maternal_pulse', label: 'pulse', everyMinutes: 30 },
+  { field: 'bp_systolic', label: 'BP', everyMinutes: 240 },
+  { field: 'temperature_c', label: 'temperature', everyMinutes: 120 },
+  { field: 'cervical_dilation_cm', label: 'vaginal exam', everyMinutes: 240 },
+] as const
