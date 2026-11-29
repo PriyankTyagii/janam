@@ -1,6 +1,5 @@
 import { cancelListening, captureCommand } from '../engine/voice'
 import { webSpeechSupported, sarvamAvailable } from '../services/stt'
-import { useSettings } from '../store/settings'
 import { useUI, type Phase } from '../store/ui'
 
 const STATUS: Record<Phase, string> = {
@@ -13,7 +12,7 @@ const STATUS: Record<Phase, string> = {
 
 function MicGlyph() {
   return (
-    <svg viewBox="0 0 24 24" className="size-9" aria-hidden>
+    <svg viewBox="0 0 24 24" className="size-8" aria-hidden>
       <rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor" />
       <path d="M5 11.5a7 7 0 0014 0M12 18.5V22M8.5 22h7" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" />
     </svg>
@@ -22,9 +21,9 @@ function MicGlyph() {
 
 function Bars() {
   return (
-    <span className="flex h-9 items-center gap-1" aria-hidden>
+    <span className="flex h-8 items-center gap-1" aria-hidden>
       {[0, 1, 2, 3].map((i) => (
-        <span key={i} className="speak-bar block h-8 w-1.5 rounded-full bg-current" style={{ animationDelay: `${i * 0.12}s` }} />
+        <span key={i} className="speak-bar block h-7 w-1.5 rounded-full bg-current" style={{ animationDelay: `${i * 0.12}s` }} />
       ))}
     </span>
   )
@@ -32,59 +31,53 @@ function Bars() {
 
 export function VoiceDock() {
   const ui = useUI()
-  const s = useSettings()
   const { phase } = ui
   const voiceAvailable = webSpeechSupported() || sarvamAvailable()
   const listening = phase === 'listening'
   const demo = ui.demo.running
 
   const replyTone =
-    ui.replyKind === 'alert' ? 'text-crit' : ui.replyKind === 'ask' ? 'text-watch' : ui.replyKind === 'error' ? 'text-watch' : 'text-ink'
+    ui.replyKind === 'alert' ? 'text-crit' : ui.replyKind === 'ask' || ui.replyKind === 'error' ? 'text-watch' : 'text-ink'
 
   return (
-    <div className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 backdrop-blur" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
-      <div className="mx-auto flex max-w-5xl items-center gap-4 px-4 pt-3 pb-2">
+    <div className="no-print fixed inset-x-0 bottom-0 z-30 bg-bg/95 px-3 pt-2 pb-2 backdrop-blur-md" style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}>
+      <div className="card mx-auto flex max-w-3xl items-center gap-4 !rounded-[26px] p-3 pr-5">
         <button
           type="button"
           data-testid="mic-button"
           onClick={() => (listening ? cancelListening() : void captureCommand())}
           disabled={demo || !voiceAvailable}
           aria-label={listening ? 'Stop listening' : 'Speak a command'}
-          className={`grid size-[4.75rem] shrink-0 place-items-center rounded-full border-4 transition-colors disabled:opacity-40 ${
-            listening
-              ? 'listening-ring border-data bg-data text-bg'
-              : phase === 'speaking'
-                ? 'border-data bg-paper text-data'
-                : phase === 'processing'
-                  ? 'border-data/60 bg-paper text-data'
-                  : 'border-line bg-paper text-ink hover:border-data'
+          className={`grid size-[4.25rem] shrink-0 place-items-center rounded-full transition-transform active:scale-95 disabled:opacity-40 ${
+            listening ? 'listening-ring bg-brand text-brand-ink' : phase === 'speaking' || phase === 'processing' ? 'bg-brand-tint text-brand' : 'bg-brand text-brand-ink hover:-translate-y-0.5'
           }`}
         >
           {phase === 'speaking' ? <Bars /> : <MicGlyph />}
         </button>
 
         <div className="min-w-0 flex-1" aria-live="polite">
-          <div className="flex items-center gap-2 text-[15px] text-ink-2">
-            <span className={`inline-block size-2.5 rounded-full ${phase === 'wake' ? 'bg-ok' : phase === 'idle' ? 'bg-ink-2/50' : 'bg-data'}`} aria-hidden />
+          <div className="flex items-center gap-2 text-[14px] text-ink-2">
+            <span className={`inline-block size-2 rounded-full ${phase === 'wake' ? 'bg-ok' : phase === 'idle' ? 'bg-ink-2/40' : 'bg-brand'}`} aria-hidden />
             <span data-testid="voice-status">
               {demo ? `Demo, step ${ui.demo.step} of ${ui.demo.total}` : voiceAvailable ? STATUS[phase] : 'Voice needs Chrome, Edge or a Sarvam key'}
             </span>
-            {!demo && s.wakeWord && !webSpeechSupported() && voiceAvailable && <span>(wake word not supported here)</span>}
           </div>
           {ui.heard && (
-            <p className="truncate text-[17px] text-ink-2" data-testid="heard">
+            <p className="truncate text-[15px] text-ink-2" data-testid="heard">
               <span className="sr-only">Heard: </span>“{ui.heard}”
             </p>
           )}
-          {ui.reply && (
-            <p className={`line-clamp-2 text-[1.2rem] font-bold leading-snug ${replyTone}`} data-testid="reply">
+          {ui.reply ? (
+            <p className={`line-clamp-2 text-[1.05rem] font-semibold leading-snug ${replyTone}`} data-testid="reply">
               {ui.reply}
             </p>
+          ) : (
+            !ui.heard && <p className="text-[15px] text-ink">Try “Bed 2, chhe centimetre, dhadkan 140”.</p>
           )}
-          {ui.micError && <p className="text-[15px] font-bold text-watch">{ui.micError}</p>}
+          {ui.micError && <p className="text-[14px] font-semibold text-watch">{ui.micError}</p>}
         </div>
       </div>
-      <p className="mx-auto max-w-5xl px-4 pb-2 text-[13px] text-ink-2" data-testid="disclaimer">
+      <p className="mx-auto mt-1.5 max-w-3xl text-center text-[12px] text-ink-2" data-testid="disclaimer">
         Documentation and alert aid. Clinical decisions remain with the care provider.
       </p>
     </div>
