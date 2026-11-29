@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { processTranscript, syncWakeWord } from '../engine/voice'
+import { newTopic, notifyTest, subscribeUrl } from '../services/notify'
 import { useNow } from '../hooks'
 import { referralText, whatsappLink } from '../lib/summary'
 import { updateSettings, useSettings } from '../store/settings'
@@ -115,6 +116,8 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           />
         </label>
 
+        <DoctorAlerts />
+
         <div>
           <label className="font-semibold" htmlFor="sarvam">Sarvam API key</label>
           <p className="text-[15px] text-ink-2">Speech-to-text (saaras:v3) and voice replies (Bulbul). Without it, the browser's own speech is used.</p>
@@ -159,5 +162,52 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
         )}
       </div>
     </Sheet>
+  )
+}
+
+/** On-call doctor push notifications (ntfy). */
+function DoctorAlerts() {
+  const s = useSettings()
+  const [test, setTest] = useState<'idle' | 'sent' | 'failed'>('idle')
+  const on = Boolean(s.notifyTopic)
+  return (
+    <section className="rounded-2xl bg-brand-tint p-4" data-testid="doctor-alerts">
+      <label className="flex items-center justify-between gap-4">
+        <span>
+          <span className="block font-semibold">Notify the on-call doctor</span>
+          <span className="text-[15px] text-ink-2">A push notification on their phone for every alert, and again if no one acknowledges it.</span>
+        </span>
+        <input
+          type="checkbox"
+          data-testid="doctor-alerts-toggle"
+          className="size-7 accent-[var(--data)]"
+          checked={on}
+          onChange={(e) => updateSettings({ notifyTopic: e.target.checked ? s.notifyTopic || newTopic() : '' })}
+        />
+      </label>
+      {on && (
+        <div className="mt-3 space-y-3 text-[15px]">
+          <ol className="list-decimal space-y-1 pl-5 text-ink-2">
+            <li>On the doctor’s phone, install the free <span className="font-semibold text-ink">ntfy</span> app.</li>
+            <li>
+              Subscribe to <span className="num font-semibold text-ink" data-testid="notify-topic">{s.notifyTopic}</span>, or open{' '}
+              <a className="font-semibold text-brand underline" href={subscribeUrl()} target="_blank" rel="noreferrer">this link</a>.
+            </li>
+          </ol>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="btn btn-secondary" onClick={() => void notifyTest().then((ok) => setTest(ok ? 'sent' : 'failed'))}>
+              {test === 'sent' ? 'Test alert sent' : test === 'failed' ? 'Could not send: check the network' : 'Send a test alert'}
+            </button>
+            <button type="button" className="btn btn-secondary" onClick={() => void navigator.clipboard?.writeText(subscribeUrl())}>
+              Copy link
+            </button>
+          </div>
+          <p className="text-[13px] text-ink-2">
+            Only the bed number and the alert are sent, never a name. For real patients, host ntfy inside the hospital network and set its address here:
+          </p>
+          <input className="field" aria-label="Notification server" value={s.notifyServer} onChange={(e) => updateSettings({ notifyServer: e.target.value.trim() || 'https://ntfy.sh' })} />
+        </div>
+      )}
+    </section>
   )
 }
