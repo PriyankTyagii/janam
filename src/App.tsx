@@ -5,8 +5,10 @@ import { VoiceDock } from './components/VoiceDock'
 import { startAlertWatcher, startReminders, syncWakeWord } from './engine/voice'
 import { useRoute } from './hooks'
 import { setMuted } from './services/tts'
-import { useSettings } from './store/settings'
+import { useAuth } from './services/auth'
+import { settings, updateSettings, useSettings } from './store/settings'
 import { AlertsView } from './views/AlertsView'
+import { Landing } from './views/Landing'
 import { BedView } from './views/BedView'
 import { BoardView } from './views/BoardView'
 import { startSync } from './services/sync'
@@ -19,6 +21,26 @@ import { WardView } from './views/WardView'
 if (new URLSearchParams(location.search).has('mute')) setMuted(true)
 
 export default function App() {
+  const user = useAuth()
+  const s = useSettings()
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', s.theme === 'dark' && user.status !== 'signed-out')
+  }, [s.theme, user.status])
+
+  // The signed-in name becomes the "nurse on duty" stamp, unless she set one herself.
+  useEffect(() => {
+    if (user.status === 'signed-in' && user.name && !settings.get().nurseName) updateSettings({ nurseName: user.name })
+  }, [user.status, user.name])
+
+  if (user.status === 'loading') {
+    return <div className="grid min-h-screen place-items-center text-ink-2" aria-busy="true">Opening Janam…</div>
+  }
+  if (user.status === 'signed-out') return <Landing />
+  return <WardApp />
+}
+
+function WardApp() {
   const route = useRoute()
   const s = useSettings()
   const [showSettings, setShowSettings] = useState(false)
