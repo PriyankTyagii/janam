@@ -10,3 +10,9 @@ test-results
 playwright-report
 .DS_Store
 *.log
+
+# Local agent skills (installed with npx skills add), not part of the app
+.agents/
+.claude/skills/
+.taste-skill/
+skills-lock.json
