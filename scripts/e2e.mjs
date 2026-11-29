@@ -136,6 +136,9 @@ ok('printable partograph opens')
 
 // ---- Alert lifecycle: badge, acknowledge by voice ----
 await page.goto(`${BASE}?mute=1#/`)
+await page.getByLabel('Settings').click()
+await page.getByTestId('nurse-name').fill('Sister Meena')
+await page.keyboard.press('Escape')
 await say('new patient bed 120 five centimetre')
 await say('skip')
 await say('bed 120 dhadkan 178')
@@ -149,6 +152,18 @@ if (!/acknowledged|देख लिया/.test(r ?? '')) fail(`ack: ${r}`)
 else ok(`acknowledged by voice: "${r}"`)
 if (await page.getByTestId('alert-badge').count()) fail('badge should clear after acknowledging')
 else ok('alert badge cleared')
+
+// ---- Shift report: accountability ----
+await page.goto(`${BASE}?mute=1#/report`)
+await page.getByTestId('report-view').waitFor()
+const alertRow = await page.getByTestId('alert-table').textContent()
+if (!/120/.test(alertRow) || !/Sister Meena/.test(alertRow)) fail(`report alert table missing bed 120 / nurse: ${alertRow.slice(0, 200)}`)
+else ok('report shows the bed 120 alert acknowledged by Sister Meena')
+const [dl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('report-csv').click()])
+const csv = await (await import('node:fs')).promises.readFile(await dl.path(), 'utf8')
+if (!/^type,time,bed,nurse/.test(csv) || !/Sister Meena/.test(csv) || !/bed 120 dhadkan 178/.test(csv)) fail('CSV export incomplete')
+else ok(`CSV export: ${csv.trim().split('\n').length - 1} rows`)
+await page.screenshot({ path: `${SHOTS}/report.png`, fullPage: true })
 
 // ---- Doctor push notification through ntfy (network; opt in with E2E_NTFY=1) ----
 if (process.env.E2E_NTFY) {
