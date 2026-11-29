@@ -25,7 +25,7 @@ function Row({ a, now, open }: { a: AlertEvent; now: number; open: boolean }) {
         </a>
         <p className="text-[14px] text-ink-2">
           Raised {clockTime(a.raisedAt)}
-          {open ? `, open for ${minutes(now - a.raisedReal)}` : a.ackAt ? `, acknowledged ${clockTime(a.ackAt)} (after ${minutes(a.ackAt - a.raisedAt)})` : ', closed at delivery'}
+          {open ? `, open for ${minutes(now - a.raisedReal)}` : a.ackAt ? `, acknowledged ${clockTime(a.ackAt)}${a.ackBy ? ` by ${a.ackBy}` : ''} (after ${minutes(a.ackAt - a.raisedAt)})` : a.retractedAt ? ', retracted: the entry was undone' : ', closed at delivery'}
           {a.notified.length ? `. Doctor notified ${a.notified.length > 1 ? `${a.notified.length} times` : clockTime(a.notified[0])}` : ''}
         </p>
       </div>
