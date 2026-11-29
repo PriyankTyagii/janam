@@ -107,7 +107,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           <input id="sarvam" type="password" autoComplete="off" className={field} value={s.sarvamKey} onChange={(e) => updateSettings({ sarvamKey: e.target.value.trim() })} onBlur={() => syncWakeWord()} />
         </div>
         <div>
-          <label className="font-bold" htmlFor="llm">Claude API key</label>
+          <label className="font-bold" htmlFor="llm">Groq or xAI Grok API key</label>
           <p className="text-[15px] text-ink-2">Turns speech into chart fields. Without it, the on-device rule parser is used.</p>
           <input id="llm" type="password" autoComplete="off" className={field} value={s.llmKey} onChange={(e) => updateSettings({ llmKey: e.target.value.trim() })} />
         </div>
