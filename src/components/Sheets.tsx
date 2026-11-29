@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { processTranscript, syncWakeWord } from '../engine/voice'
+import { loadStressWard } from '../demo/stress'
 import { newTopic, notifyTest, subscribeUrl } from '../services/notify'
 import { useNow } from '../hooks'
 import { referralText, whatsappLink } from '../lib/summary'
@@ -151,6 +152,14 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
             <button type="submit" className="btn btn-primary mt-1">Send</button>
           </div>
         </form>
+
+        <div>
+          <span className="block font-semibold">200-bed test ward</span>
+          <p className="text-[15px] text-ink-2">Fill the demo ward with 200 women in labour to see how Janam handles a big hospital. Your real ward is untouched.</p>
+          <button type="button" data-testid="load-stress" className="btn btn-secondary mt-2" onClick={() => { loadStressWard(200); onClose() }}>
+            Load 200-bed test ward
+          </button>
+        </div>
 
         {wardMode() === 'live' && (
           <button
