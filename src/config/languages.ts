@@ -35,6 +35,13 @@ export interface Phrases {
   noBed: string
   cancelled: string
   listening: string
+  followUpDue: string
+  askDuration: string
+  askDiastolic: string
+  skipped: string
+  ackDone: string
+  ackNone: string
+  unacked: string
 }
 
 export const PHRASES: Record<LangCode, Phrases> = {
@@ -55,6 +62,13 @@ export const PHRASES: Record<LangCode, Phrases> = {
     noBed: 'Bed {b} is not on the chart. Say new patient to admit.',
     cancelled: 'Okay, not saved.',
     listening: 'Listening',
+    followUpDue: 'Bed {b}: {items} also due. Say them now, or say skip.',
+    askDuration: 'Bed {b}, how long do the contractions last?',
+    askDiastolic: 'Bed {b}, BP {sys} by what?',
+    skipped: 'Okay, later.',
+    ackDone: 'Bed {b} alert acknowledged.',
+    ackNone: 'No open alert to acknowledge.',
+    unacked: 'Still open, Bed {b}: {msg}. Say Bed {b} dekh liya.',
   },
   hi: {
     admitted: 'बेड {b} भर्ती, {cm}चार्ट शुरू।',
@@ -73,6 +87,13 @@ export const PHRASES: Record<LangCode, Phrases> = {
     noBed: 'बेड {b} चार्ट पर नहीं है। भर्ती के लिए न्यू पेशेंट बोलिए।',
     cancelled: 'ठीक है, सेव नहीं किया।',
     listening: 'सुन रही हूँ',
+    followUpDue: 'बेड {b}: {items} भी बाकी है। अभी बोलिए, या स्किप बोलिए।',
+    askDuration: 'बेड {b}, दर्द कितने सेकंड चलता है?',
+    askDiastolic: 'बेड {b}, बीपी {sys} बाय कितना?',
+    skipped: 'ठीक है, बाद में।',
+    ackDone: 'बेड {b} का अलर्ट देख लिया।',
+    ackNone: 'कोई खुला अलर्ट नहीं है।',
+    unacked: 'अभी भी खुला है, बेड {b}: {msg}। बेड {b} देख लिया बोलिए।',
   },
   mr: {
     admitted: 'बेड {b} दाखल, {cm}चार्ट सुरू.',
@@ -91,6 +112,13 @@ export const PHRASES: Record<LangCode, Phrases> = {
     noBed: 'बेड {b} चार्टवर नाही. दाखल करण्यासाठी न्यू पेशंट म्हणा.',
     cancelled: 'ठीक आहे, सेव केले नाही.',
     listening: 'ऐकत आहे',
+    followUpDue: 'बेड {b}: {items} पण बाकी आहे. आता सांगा, किंवा स्किप म्हणा.',
+    askDuration: 'बेड {b}, कळा किती सेकंद टिकतात?',
+    askDiastolic: 'बेड {b}, बीपी {sys} बाय किती?',
+    skipped: 'ठीक आहे, नंतर.',
+    ackDone: 'बेड {b} चा अलर्ट पाहिला.',
+    ackNone: 'कोणताही उघडा अलर्ट नाही.',
+    unacked: 'अजूनही उघडा, बेड {b}: {msg}. बेड {b} पाहिला म्हणा.',
   },
   kn: {
     admitted: 'ಬೆಡ್ {b} ದಾಖಲು, {cm}ಚಾರ್ಟ್ ಶುರು.',
@@ -109,6 +137,13 @@ export const PHRASES: Record<LangCode, Phrases> = {
     noBed: 'ಬೆಡ್ {b} ಚಾರ್ಟ್‌ನಲ್ಲಿ ಇಲ್ಲ. ನ್ಯೂ ಪೇಷೆಂಟ್ ಎಂದು ಹೇಳಿ.',
     cancelled: 'ಸರಿ, ಸೇವ್ ಮಾಡಿಲ್ಲ.',
     listening: 'ಕೇಳುತ್ತಿದ್ದೇನೆ',
+    followUpDue: 'ಬೆಡ್ {b}: {items} ಕೂಡ ಬಾಕಿ ಇದೆ. ಈಗ ಹೇಳಿ, ಅಥವಾ ಸ್ಕಿಪ್ ಎನ್ನಿ.',
+    askDuration: 'ಬೆಡ್ {b}, ನೋವು ಎಷ್ಟು ಸೆಕೆಂಡ್ ಇರುತ್ತದೆ?',
+    askDiastolic: 'ಬೆಡ್ {b}, ಬಿಪಿ {sys} ಬೈ ಎಷ್ಟು?',
+    skipped: 'ಸರಿ, ನಂತರ.',
+    ackDone: 'ಬೆಡ್ {b} ಎಚ್ಚರಿಕೆ ನೋಡಲಾಗಿದೆ.',
+    ackNone: 'ಯಾವುದೇ ತೆರೆದ ಎಚ್ಚರಿಕೆ ಇಲ್ಲ.',
+    unacked: 'ಇನ್ನೂ ತೆರೆದಿದೆ, ಬೆಡ್ {b}: {msg}.',
   },
   ta: {
     admitted: 'பெட் {b} அனுமதி, {cm}சார்ட் தொடங்கியது.',
@@ -127,6 +162,13 @@ export const PHRASES: Record<LangCode, Phrases> = {
     noBed: 'பெட் {b} சார்ட்டில் இல்லை. நியூ பேஷண்ட் என்று சொல்லுங்கள்.',
     cancelled: 'சரி, சேவ் செய்யவில்லை.',
     listening: 'கேட்கிறேன்',
+    followUpDue: 'பெட் {b}: {items} இன்னும் பாக்கி. இப்போது சொல்லுங்கள், அல்லது ஸ்கிப் என்று சொல்லுங்கள்.',
+    askDuration: 'பெட் {b}, வலி எத்தனை வினாடி நீடிக்கிறது?',
+    askDiastolic: 'பெட் {b}, பிபி {sys} பை எவ்வளவு?',
+    skipped: 'சரி, பிறகு.',
+    ackDone: 'பெட் {b} எச்சரிக்கை பார்க்கப்பட்டது.',
+    ackNone: 'திறந்த எச்சரிக்கை எதுவும் இல்லை.',
+    unacked: 'இன்னும் திறந்துள்ளது, பெட் {b}: {msg}.',
   },
   te: {
     admitted: 'బెడ్ {b} అడ్మిట్, {cm}చార్ట్ మొదలైంది.',
@@ -145,6 +187,13 @@ export const PHRASES: Record<LangCode, Phrases> = {
     noBed: 'బెడ్ {b} చార్ట్‌లో లేదు. న్యూ పేషెంట్ అని చెప్పండి.',
     cancelled: 'సరే, సేవ్ చేయలేదు.',
     listening: 'వింటున్నాను',
+    followUpDue: 'బెడ్ {b}: {items} కూడా బాకీ ఉంది. ఇప్పుడు చెప్పండి, లేదా స్కిప్ అనండి.',
+    askDuration: 'బెడ్ {b}, నొప్పులు ఎన్ని సెకన్లు ఉంటాయి?',
+    askDiastolic: 'బెడ్ {b}, బిపి {sys} బై ఎంత?',
+    skipped: 'సరే, తర్వాత.',
+    ackDone: 'బెడ్ {b} హెచ్చరిక చూశాం.',
+    ackNone: 'తెరిచి ఉన్న హెచ్చరిక ఏదీ లేదు.',
+    unacked: 'ఇంకా తెరిచి ఉంది, బెడ్ {b}: {msg}.',
   },
   bn: {
     admitted: 'বেড {b} ভর্তি, {cm}চার্ট শুরু।',
@@ -163,6 +212,13 @@ export const PHRASES: Record<LangCode, Phrases> = {
     noBed: 'বেড {b} চার্টে নেই। নিউ পেশেন্ট বলুন।',
     cancelled: 'ঠিক আছে, সেভ করা হয়নি।',
     listening: 'শুনছি',
+    followUpDue: 'বেড {b}: {items} এখনও বাকি। এখন বলুন, অথবা স্কিপ বলুন।',
+    askDuration: 'বেড {b}, ব্যথা কত সেকেন্ড থাকে?',
+    askDiastolic: 'বেড {b}, বিপি {sys} বাই কত?',
+    skipped: 'ঠিক আছে, পরে।',
+    ackDone: 'বেড {b} এর সতর্কতা দেখা হয়েছে।',
+    ackNone: 'কোনো খোলা সতর্কতা নেই।',
+    unacked: 'এখনও খোলা, বেড {b}: {msg}।',
   },
 }
 
