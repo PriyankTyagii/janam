@@ -9,6 +9,10 @@ Straight to the app as a guest: **https://priyanktyagii.github.io/janam/?guest=1
 
 ![Demo mode: a sample labour replayed at 1 hour = 10 seconds, ending in an action-line alert and a referral](docs/demo.gif)
 
+## The demo shift
+
+**Try the demo shift** plays a 15-step night shift as a real conversation: the nurse in one natural Hindi voice, Janam in another (Sarvam Bulbul, pre-recorded, so the public site needs no API key). A caption explains each step: admitting by voice, follow-up questions, “14 or 140?”, self-correction, undo, the partograph read-out, an action-line alert with the doctor’s phone buzzing, “dekh liya”, a delivery and the shift report. Change a demo line? Re-record with `npm run demo-audio` (reads `VITE_SARVAM_API_KEY` from `.env`).
+
 ## The problem
 
 In primary health centres, community health centres and district hospitals, one staff nurse often watches two or three women in labour at once. The WHO partograph is the tool that catches prolonged labour early. On a paper chart, though, it is often filled in late or not at all. The nurse is wearing gloves, she is moving between beds, and writing comes last.
