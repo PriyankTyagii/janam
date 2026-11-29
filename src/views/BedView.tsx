@@ -4,8 +4,11 @@ import { ago, clockTime, useNow } from '../hooks'
 import { evaluateAlerts, patientStatus } from '../lib/alerts'
 import { activeStart, hoursSince, lastCheck, lineStatus } from '../lib/partograph'
 import { fmtNum } from '../lib/summary'
+import { phrase } from '../config/languages'
+import { respond } from '../engine/voice'
+import { settings } from '../store/settings'
 import { patchUI } from '../store/ui'
-import { useWard } from '../store/ward'
+import { acknowledgeBed, openAlerts, useWard } from '../store/ward'
 
 const LINE_TEXT = {
   none: 'Alert line starts at the first examination of 4 cm or more.',
@@ -32,6 +35,7 @@ export function BedView({ id }: { id: string }) {
   const start = activeStart(p)
   const line = lineStatus(p)
   const red = alerts.some((a) => a.severity === 'red')
+  const unacked = openAlerts(ward).filter((a) => a.patientId === p.id)
 
   return (
     <div className="space-y-5" data-testid="bed-view">
@@ -84,6 +88,20 @@ export function BedView({ id }: { id: string }) {
           {alerts.map((a) => (
             <li key={a.key} className="first-letter:uppercase">{a.message}</li>
           ))}
+          {unacked.length > 0 && (
+            <li className="pt-2">
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  acknowledgeBed(p.bed)
+                  void respond({ say: phrase(settings.get().lang, 'ackDone', { b: p.bed }), kind: 'ok', acknowledgedBed: p.bed })
+                }}
+              >
+                Acknowledge alert
+              </button>
+            </li>
+          )}
         </ul>
       )}
 
