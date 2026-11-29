@@ -147,8 +147,10 @@ async function extract(normalised: string): Promise<Extraction> {
   const { extractWithLLM } = await import('../services/llm')
   const llm = await extractWithLLM(normalised, activePatients().map((p) => p.bed))
   if (!llm) return rules
-  // The bed number is safety-critical: prefer the explicit pattern match when present.
-  return { ...llm, bed: rules.bed ?? llm.bed }
+  // The bed number is safety-critical: prefer the explicit pattern match, and only
+  // accept an LLM bed if that number was actually spoken (never an inference).
+  const spoken = llm.bed !== null && new RegExp(`(?:^|\\D)${llm.bed}(?:\\D|$)`).test(normalised)
+  return { ...llm, bed: rules.bed ?? (spoken ? llm.bed : null) }
 }
 
 export interface HandleOptions {
