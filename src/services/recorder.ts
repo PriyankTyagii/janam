@@ -80,7 +80,8 @@ export async function recordUtterance(opts: RecordOptions = {}): Promise<RecordR
       if (now - t0 < 300) {
         floor = (floor * floorN + rms) / ++floorN
       } else {
-        const threshold = Math.max(0.012, floor * 2.8)
+        // Cap the floor: if she starts talking during calibration, her voice must not become the "noise".
+        const threshold = Math.max(0.012, Math.min(floor * 2.8, 0.035))
         if (rms > threshold) {
           if (!speechStart) speechStart = now
           lastVoice = now
