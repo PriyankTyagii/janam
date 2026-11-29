@@ -98,15 +98,20 @@ export async function runDemo() {
     while (!cancelled && clock.now() < base + step.at * H) await sleep(80)
     if (cancelled) break
     clock.pause()
-    patchUI({ demo: { running: true, step: i + 1, total: DEMO_STEPS.length }, phase: 'listening' })
-    await typeHeard(step.say)
-    if (cancelled) break
-    patchUI({ phase: 'processing' })
-    const reply = await handle(step.say)
-    if (cancelled) break
-    // Stay on the ward for the finale so the red card is visible; the read-out opens the chart.
-    await respond(reply)
-    clock.resume()
+    try {
+      patchUI({ demo: { running: true, step: i + 1, total: DEMO_STEPS.length }, phase: 'listening' })
+      await typeHeard(step.say)
+      if (cancelled) break
+      patchUI({ phase: 'processing' })
+      const reply = await handle(step.say)
+      if (cancelled) break
+      await respond(reply)
+    } catch (err) {
+      // Never let one step stall the demo on stage.
+      console.warn('[janam] demo step failed', step.say, err)
+    } finally {
+      if (!cancelled) clock.resume()
+    }
   }
 
   clock.pause() // freeze the clock so the finished demo stays readable

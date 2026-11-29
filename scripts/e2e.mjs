@@ -42,7 +42,13 @@ await page.waitForFunction(() => document.querySelector('[data-testid="reply"]')
 ok('range check asked back about 14 vs 140')
 
 // Finale: referral sheet opens after the action line is crossed
-await page.getByTestId('referral-sheet').waitFor({ timeout: 60000 })
+await page.getByTestId('referral-sheet').waitFor({ timeout: 60000 }).catch(async (e) => {
+  console.error('status:', await page.getByTestId('voice-status').textContent())
+  console.error('reply:', await page.getByTestId('reply').textContent().catch(() => null))
+  console.error('errors:', errors)
+  await page.screenshot({ path: `${SHOTS}/failure.png` })
+  throw e
+})
 ok('referral panel opened')
 const href = await page.getByTestId('whatsapp-link').getAttribute('href')
 if (!href?.startsWith('https://wa.me/?text=')) fail(`bad WhatsApp link: ${href}`)
