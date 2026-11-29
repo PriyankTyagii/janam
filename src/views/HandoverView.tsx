@@ -13,23 +13,23 @@ export function HandoverView() {
   return (
     <div className="space-y-5" data-testid="handover-view">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[2rem] font-extrabold tracking-tight">Shift handover</h1>
-        <button type="button" onClick={() => void respond({ say: text, kind: 'info' })} className="rounded-xl bg-data px-5 py-3 text-[18px] font-bold text-bg">
-          Read aloud
+        <h1 className="text-[1.8rem] font-bold">Shift handover</h1>
+        <button type="button" onClick={() => void respond({ say: text, kind: 'info' })} className="btn btn-primary">
+          Read handover aloud
         </button>
       </div>
-      <p className="max-w-[68ch] rounded-2xl border-2 border-line bg-paper p-5 text-[1.25rem] leading-relaxed" data-testid="handover-text">
+      <p className="max-w-[68ch] rounded-[22px] bg-brand-tint p-5 text-[1.1rem] leading-relaxed" data-testid="handover-text">
         {text}
       </p>
       <ul className="grid gap-3 md:grid-cols-2">
         {active.map((p) => (
-          <li key={p.id} className={`rounded-2xl border-2 bg-paper p-4 ${evaluateAlerts(p).some((a) => a.severity === 'red') ? 'border-crit' : 'border-line'}`}>
-            <a href={`#/bed/${p.id}`} className="block">
+          <li key={p.id} className={`card overflow-hidden ${evaluateAlerts(p).some((a) => a.severity === 'red') ? '!border-crit' : ''}`}>
+            <a href={`#/bed/${p.id}`} className="block p-4 hover:bg-raised">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-[1.4rem] font-extrabold">Bed {p.bed}</span>
+                <span className="text-[1.3rem] font-bold">Bed {p.bed}</span>
                 <StatusChip status={patientStatus(p)} />
               </div>
-              <p className="mt-2 text-[17px] leading-relaxed text-ink-2">{readBed(p, now).replace(/^Bed \d+, /, '')}</p>
+              <p className="mt-2 text-[15px] leading-relaxed text-ink-2">{readBed(p, now).replace(/^Bed \d+, /, '')}</p>
             </a>
           </li>
         ))}

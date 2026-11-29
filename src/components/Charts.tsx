@@ -104,8 +104,8 @@ export function PartographChart({ p, now, height = 340, light = false }: { p: Pa
 
 function Small({ title, children, testid }: { title: string; children: React.ReactNode; testid?: string }) {
   return (
-    <section className="rounded-xl border border-line bg-paper p-3" data-testid={testid}>
-      <h3 className="mb-1 pl-1 text-[17px] font-bold">{title}</h3>
+    <section className="card p-3" data-testid={testid}>
+      <h3 className="mb-1 pl-1 text-[15px] font-semibold">{title}</h3>
       {children}
     </section>
   )
@@ -195,12 +195,12 @@ export function ReadingsTable({ p }: { p: Patient }) {
     <td className={`num px-3 py-2 ${low ? 'low-conf' : ''}`}>{v === null || v === undefined || v === '' ? <span className="text-ink-2/60">–</span> : String(v)}</td>
   )
   return (
-    <div className="overflow-x-auto rounded-xl border border-line bg-paper">
-      <table className="w-full min-w-[720px] text-left text-[16px]">
+    <div className="card overflow-x-auto">
+      <table className="w-full min-w-[720px] text-left text-[15px]">
         <thead className="border-b border-line text-ink-2">
           <tr>
             {['Time', 'Dilation (cm)', 'FHR', 'Contractions/10 min', 'Duration (s)', 'Pulse', 'BP', 'Temp (°C)', 'Liquor', 'Note'].map((h) => (
-              <th key={h} className="px-3 py-2 font-bold">{h}</th>
+              <th key={h} className="px-3 py-2.5 font-semibold">{h}</th>
             ))}
           </tr>
         </thead>
@@ -209,7 +209,7 @@ export function ReadingsTable({ p }: { p: Patient }) {
             const lc = (k: Reading['lowConfidence'][number]) => r.lowConfidence.includes(k)
             return (
               <tr key={r.id} className="border-b border-line/60 last:border-0" title={r.transcript ? `Heard: ${r.transcript}` : undefined}>
-                <td className="num px-3 py-2 font-bold">{clockTime(r.time)}</td>
+                <td className="num px-3 py-2 font-semibold">{clockTime(r.time)}</td>
                 {cell(r.cervical_dilation_cm, lc('cervical_dilation_cm'))}
                 {cell(r.fhr_bpm, lc('fhr_bpm'))}
                 {cell(r.contractions_per_10min, lc('contractions_per_10min'))}

@@ -21,9 +21,9 @@ export function BedView({ id }: { id: string }) {
   const p = ward.patients.find((x) => x.id === id)
   if (!p) {
     return (
-      <div className="rounded-2xl border border-line bg-paper p-6">
-        <p className="text-[1.2rem] font-bold">This chart is not on this device.</p>
-        <a href="#/" className="mt-3 inline-block font-bold text-data">Back to the ward</a>
+      <div className="card p-6">
+        <p className="text-[1.15rem] font-semibold">This chart is not on this device.</p>
+        <a href="#/" className="btn btn-secondary mt-3">Back to the ward</a>
       </div>
     )
   }
@@ -36,51 +36,51 @@ export function BedView({ id }: { id: string }) {
   return (
     <div className="space-y-5" data-testid="bed-view">
       <div className="flex flex-wrap items-center gap-3">
-        <a href="#/" className="rounded-lg border-2 border-line px-3 py-1.5 text-[16px] font-bold">Ward</a>
-        <h1 className="text-[2.2rem] font-extrabold tracking-tight">Bed {p.bed}</h1>
+        <a href="#/" className="btn btn-secondary !px-3" aria-label="Back to ward"><svg viewBox="0 0 20 20" className="size-5" aria-hidden><path d="M12.5 4.5L7 10l5.5 5.5" stroke="currentColor" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg></a>
+        <h1 className="text-[2rem] font-bold">Bed {p.bed}</h1>
         <StatusChip status={status} size="lg" />
         <div className="ml-auto flex flex-wrap gap-2">
           {red && (
-            <button type="button" onClick={() => patchUI({ referralFor: p.id })} className="rounded-xl bg-crit px-4 py-2.5 text-[17px] font-bold text-white dark:text-[#2a0b0d]">
+            <button type="button" onClick={() => patchUI({ referralFor: p.id })} className="btn btn-danger">
               Send referral
             </button>
           )}
-          <a href={`#/print/${p.id}`} className="rounded-xl border-2 border-line px-4 py-2.5 text-[17px] font-bold" data-testid="print-link">
+          <a href={`#/print/${p.id}`} className="btn btn-secondary" data-testid="print-link">
             Print partograph
           </a>
         </div>
       </div>
 
       {p.status === 'delivered' && (
-        <div className="rounded-2xl border-2 border-ok bg-ok-tint p-5" data-testid="delivered-banner">
-          <p className="text-[1.3rem] font-extrabold text-ok">
+        <div className="rounded-[22px] bg-ok-tint p-5" data-testid="delivered-banner">
+          <p className="text-[1.25rem] font-bold text-ok">
             Delivered{p.delivery?.timeLabel ? ` at ${p.delivery.timeLabel}` : ''}
             {p.delivery?.sex ? `, baby ${p.delivery.sex}` : ''}
             {p.delivery?.criedAtBirth === true ? ', cried at birth' : p.delivery?.criedAtBirth === false ? ', did not cry at birth' : ''}
           </p>
           <p className="mt-1 text-[17px]">Chart closed. Print the partograph for the case sheet.</p>
-          <a href={`#/print/${p.id}`} className="mt-3 inline-block rounded-xl bg-ok px-5 py-3 text-[18px] font-bold text-white dark:text-[#06210f]">
+          <a href={`#/print/${p.id}`} className="btn btn-primary mt-3">
             Open printable partograph
           </a>
         </div>
       )}
 
-      <section className="graph-paper rounded-2xl border-2 border-line bg-paper p-4">
+      <section className="card p-4 sm:p-5">
         <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2 px-1">
-          <h2 className="text-[1.25rem] font-bold">Cervical dilation (cm)</h2>
-          <span className="text-[16px] text-ink-2">
+          <h2 className="text-[1.15rem] font-semibold">Cervical dilation (cm)</h2>
+          <span className="text-[14px] text-ink-2">
             Admitted {clockTime(p.admittedAt)}
             {start ? `, ${fmtNum(Math.round(hoursSince(start.t0, now) * 10) / 10)} h in active labour` : ''}, checked {ago(now - lastCheck(p))}
           </span>
         </div>
         <PartographChart p={p} now={now} />
-        <p className={`px-1 text-[17px] font-bold ${line === 'action' ? 'text-crit' : line === 'alert' ? 'text-watch' : 'text-ink-2'}`} data-testid="line-status">
+        <p className={`px-1 text-[15px] font-semibold ${line === 'action' ? 'text-crit' : line === 'alert' ? 'text-watch' : 'text-ink-2'}`} data-testid="line-status">
           {LINE_TEXT[line]}
         </p>
       </section>
 
       {alerts.length > 0 && (
-        <ul className={`rounded-2xl border-2 p-4 text-[18px] font-bold ${red ? 'border-crit bg-crit-tint text-crit' : 'border-watch bg-watch-tint text-watch'}`}>
+        <ul className={`space-y-1 rounded-[22px] p-4 text-[16px] font-semibold ${red ? 'bg-crit-tint text-crit' : 'bg-watch-tint text-watch'}`}>
           {alerts.map((a) => (
             <li key={a.key} className="first-letter:uppercase">{a.message}</li>
           ))}
@@ -90,7 +90,7 @@ export function BedView({ id }: { id: string }) {
       <VitalsCharts p={p} now={now} />
 
       <section>
-        <h2 className="mb-2 text-[1.2rem] font-bold">All readings</h2>
+        <h2 className="mb-2 text-[1.15rem] font-semibold">All readings</h2>
         <ReadingsTable p={p} />
         <p className="mt-2 text-[15px] text-ink-2">Values in amber with a dotted underline were heard with low confidence. Please verify them.</p>
       </section>
