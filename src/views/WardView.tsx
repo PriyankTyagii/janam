@@ -93,7 +93,10 @@ export function WardView() {
           <h2 className="text-[1.2rem] font-semibold">Start a chart by voice</h2>
           <ol className="mt-3 space-y-2.5 text-[16px] text-ink-2">
             <li className="flex gap-3"><span className="num grid size-7 shrink-0 place-items-center rounded-full bg-brand-tint text-[14px] font-semibold text-brand">1</span>Say “Janam”, or tap the mic below.</li>
-            <li className="flex gap-3"><span className="num grid size-7 shrink-0 place-items-center rounded-full bg-brand-tint text-[14px] font-semibold text-brand">2</span><span>Say <span className="font-semibold text-ink">“New patient Bed 1, active labour, four centimetre.”</span></span></li>
+            <li className="flex gap-3"><span className="num grid size-7 shrink-0 place-items-center rounded-full bg-brand-tint text-[14px] font-semibold text-brand">2</span><span>
+              Say <span className="font-semibold text-ink">“New patient Bed 1, active labour, four centimetre.”</span>
+              <span className="block text-[14px]">That admits Bed 1 with the cervix open 4 cm, the start of active labour on the partograph.</span>
+            </span></li>
             <li className="flex gap-3"><span className="num grid size-7 shrink-0 place-items-center rounded-full bg-brand-tint text-[14px] font-semibold text-brand">3</span>Janam starts the partograph and confirms it aloud.</li>
           </ol>
           <p className="mt-4 text-[14px] text-ink-2">No microphone handy? Run the demo shift above: it replays a sample labour in about a minute.</p>
