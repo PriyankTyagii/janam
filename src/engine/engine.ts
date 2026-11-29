@@ -20,7 +20,7 @@ import { llmKey } from '../services/keys'
 import { settings } from '../store/settings'
 import type { ReplyKind } from '../store/ui'
 import {
-  activeByBed, activePatients, addReading, admit, deliver, latestByBed, markAnnounced, undoLast, ward,
+  acknowledgeBed, activeByBed, activePatients, addReading, admit, deliver, latestByBed, markAnnounced, openAlerts, raiseAlerts, undoLast, ward,
 } from '../store/ward'
 import type { Alert, Extraction, FieldKey, Patient, ReadingFields } from '../types'
 
@@ -35,6 +35,8 @@ export interface Reply {
   referralFor?: string
   patientId?: string
   alerts?: Alert[]
+  /** Bed whose alerts were just acknowledged (so the doctor can be told). */
+  acknowledgedBed?: number
 }
 
 type Pending =
@@ -131,6 +133,7 @@ function commit(bed: number, patientId: string | null, fields: Partial<ReadingFi
   patient = fresh
   const alerts = newAlerts(fresh)
   markAnnounced(fresh.id, alerts.map((a) => a.key))
+  raiseAlerts(fresh, alerts)
   const red = alerts.some((a) => a.severity === 'red')
   const ask = red || followUp === 'none' ? null : followUpQuestion(fresh, fields, followUp)
   return {
@@ -267,6 +270,16 @@ export async function handle(raw: string, opts: HandleOptions = {}): Promise<Rep
   }
 
   switch (intent) {
+    case 'ack': {
+      // "Bed 2 dekh liya". With no bed: the only bed with an open alert.
+      const open = openAlerts()
+      const beds = [...new Set(open.map((a) => a.bed))]
+      const b = carried?.bed ?? extractBed(norm) ?? (beds.length === 1 ? beds[0] : null)
+      if (b === null) return open.length ? askBed('ack', norm) : { say: say('ackNone'), kind: 'info' }
+      const n = acknowledgeBed(b)
+      return n ? { say: say('ackDone', { b }), kind: 'ok', acknowledgedBed: b } : { say: say('ackNone'), kind: 'info' }
+    }
+
     case 'undo': {
       const bed = undoLast()
       return bed === null ? { say: say('nothingToUndo'), kind: 'info' } : { say: say('undone', { b: bed }), kind: 'ok' }
