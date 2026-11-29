@@ -85,7 +85,7 @@ export function Header({ route, onSettings }: { route: Route; onSettings: () => 
         <div className="border-t border-line bg-brand-tint">
           <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2">
             <p className="mr-auto text-[15px] text-ink">
-              <span className="font-semibold">Demo shift.</span> Sample data, 1 hour = 10 seconds. Your ward is untouched.
+              <span className="font-semibold">Demo ward.</span> Sample data{ui.demo.total ? ', 1 hour = 10 seconds' : ''}. Your real ward is untouched.
             </p>
             <div className="flex gap-2">
               {!ui.demo.running && (
