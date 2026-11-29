@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react'
 import { Header } from './components/Header'
 import { ReferralSheet, SettingsSheet } from './components/Sheets'
 import { VoiceDock } from './components/VoiceDock'
-import { startReminders, syncWakeWord } from './engine/voice'
+import { startAlertWatcher, startReminders, syncWakeWord } from './engine/voice'
 import { useRoute } from './hooks'
 import { setMuted } from './services/tts'
 import { useSettings } from './store/settings'
+import { AlertsView } from './views/AlertsView'
 import { BedView } from './views/BedView'
 import { HandoverView } from './views/HandoverView'
 import { PrintView } from './views/PrintView'
@@ -29,6 +30,7 @@ export default function App() {
   }, [s.lang, s.wakeWord])
 
   useEffect(() => startReminders(), [])
+  useEffect(() => startAlertWatcher(), [])
 
   return (
     <div className="min-h-screen">
@@ -37,6 +39,7 @@ export default function App() {
         {route.name === 'ward' && <WardView />}
         {route.name === 'bed' && <BedView id={route.id} />}
         {route.name === 'handover' && <HandoverView />}
+        {route.name === 'alerts' && <AlertsView />}
         {route.name === 'print' && <PrintView id={route.id} />}
       </main>
       <VoiceDock />

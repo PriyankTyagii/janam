@@ -7,11 +7,12 @@ import { clock } from '../lib/clock'
 import { dueFlags } from '../lib/partograph'
 import { recordUtterance } from '../services/recorder'
 import { sarvamAvailable, transcribeSarvam, webSpeechOnce, webSpeechSupported } from '../services/stt'
+import { notifyAcknowledged, notifyAlert, notifyConfigured } from '../services/notify'
 import { beep, speak, stopSpeaking } from '../services/tts'
 import { wake } from '../services/wake'
 import { settings } from '../store/settings'
 import { patchUI, ui } from '../store/ui'
-import { activePatients, markReminder } from '../store/ward'
+import { activePatients, markReminder, openAlerts, patchAlert, ward } from '../store/ward'
 import { handle, type Reply } from './engine'
 
 let busy = false
@@ -36,6 +37,7 @@ export async function respond(reply: Reply) {
     ...(reply.navigate === '#/handover' ? { handover: reply.say } : {}),
   })
   if (reply.navigate) navigate(reply.navigate)
+  if (reply.acknowledgedBed != null && notifyConfigured()) void notifyAcknowledged(reply.acknowledgedBed, clock.isVirtual)
   if (reply.kind === 'alert') beep('alert')
   const wasRunning = wake.running
   wake.pause()
@@ -148,4 +150,48 @@ export function startReminders(): () => void {
   }
   const id = setInterval(tick, 30_000)
   return () => clearInterval(id)
+}
+
+/**
+ * Alert lifecycle, in real time:
+ * - every new alert is pushed to the on-call doctor straight away (if set up);
+ * - an unacknowledged red alert is repeated aloud every few minutes;
+ * - still unacknowledged after the escalation time: the doctor is notified again.
+ */
+export function startAlertWatcher(): () => void {
+  let busy = false
+  const run = async () => {
+    if (busy) return
+    busy = true
+    try {
+      const now = Date.now()
+      const demo = clock.isVirtual
+      for (const a of openAlerts()) {
+        if (notifyConfigured() && a.notified.length === 0) {
+          patchAlert(a.id, { notified: [now] }) // mark first so we never double-send
+          void notifyAlert(a, 'new', demo)
+          continue
+        }
+        if (demo || a.severity !== 'red') continue
+        const openMin = (now - a.raisedReal) / 60_000
+        const sinceRepeat = (now - (a.lastRepeatReal ?? a.raisedReal)) / 60_000
+        if (notifyConfigured() && a.notified.length === 1 && openMin >= R.escalateAfterMinutes) {
+          patchAlert(a.id, { notified: [...a.notified, now] })
+          void notifyAlert(a, 'unacknowledged')
+        }
+        if (sinceRepeat >= R.alertRepeatMinutes && ui.get().phase !== 'speaking' && ui.get().phase !== 'listening') {
+          patchAlert(a.id, { lastRepeatReal: now })
+          await respond({ say: phrase(settings.get().lang, 'unacked', { b: a.bed, msg: a.message }), kind: 'alert' })
+        }
+      }
+    } finally {
+      busy = false
+    }
+  }
+  const unsub = ward.subscribe(() => void run())
+  const id = setInterval(() => void run(), 15_000)
+  return () => {
+    unsub()
+    clearInterval(id)
+  }
 }
