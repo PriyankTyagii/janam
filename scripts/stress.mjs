@@ -12,7 +12,7 @@ const browser = await chromium.launch()
 const page = await browser.newPage({ viewport: { width: 1280, height: 860 } })
 const errors = []
 page.on('pageerror', (e) => errors.push(e.message))
-await page.goto(`${BASE}?mute=1#/`)
+await page.goto(`${BASE}?mute=1&guest=1#/`)
 await page.evaluate(() => localStorage.clear())
 await page.reload()
 
@@ -64,10 +64,10 @@ r = await say('read bed 150')
 await page.getByTestId('bed-view').waitFor()
 ok(`"read bed 150" opens its chart: "${r.slice(0, 80)}…"`)
 
-await page.goto(`${BASE}?mute=1#/report`)
+await page.goto(`${BASE}?mute=1&guest=1#/report`)
 await page.getByTestId('report-view').waitFor()
 ok('shift report builds for 200 beds')
-await page.goto(`${BASE}?mute=1#/alerts`)
+await page.goto(`${BASE}?mute=1&guest=1#/alerts`)
 await page.getByTestId('alerts-view').waitFor()
 ok(`alerts screen lists ${await page.locator('[data-testid^="open-alert-"]').count()} open alerts`)
 

@@ -13,7 +13,7 @@ const browser = await chromium.launch()
 async function device(nurse) {
   const ctx = await browser.newContext({ viewport: { width: 430, height: 932 } })
   const page = await ctx.newPage()
-  await page.goto(`${BASE}?mute=1#/`)
+  await page.goto(`${BASE}?mute=1&guest=1#/`)
   await page.evaluate(({ code, nurse }) => {
     localStorage.clear()
     localStorage.setItem('janam:settings', JSON.stringify({ lang: 'en', wakeWord: false, notifyTopic: code, nurseName: nurse }))
@@ -31,7 +31,7 @@ async function say(page, text) {
 }
 
 const board = await device('Station')
-await board.goto(`${BASE}?mute=1#/board`)
+await board.goto(`${BASE}?mute=1&guest=1#/board`)
 await board.waitForSelector('[data-testid="board-live"]:has-text("Live")', { timeout: 15000 })
 ok(`station board connected to ward ${CODE}`)
 
