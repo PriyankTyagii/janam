@@ -1,6 +1,7 @@
 import { ago } from '../hooks'
 import { evaluateAlerts, patientStatus } from '../lib/alerts'
-import { activeStart, dueFlags, hoursSince, lastCheck, latestValues, latestWith } from '../lib/partograph'
+import { dueChecks, joinLabels } from '../lib/checks'
+import { activeStart, hoursSince, lastCheck, latestValues, latestWith } from '../lib/partograph'
 import { fmtNum } from '../lib/summary'
 import type { FieldKey, Patient } from '../types'
 import { MiniTrace } from './MiniTrace'
@@ -30,7 +31,7 @@ export function BedCard({ p, now, highlight }: { p: Patient; now: number; highli
   const v = latestValues(p)
   const alerts = evaluateAlerts(p)
   const start = activeStart(p)
-  const due = dueFlags(p, now)
+  const due = dueChecks(p, now)
   const codes = new Set(alerts.map((a) => a.code))
   const red = status === 'red'
 
@@ -82,8 +83,11 @@ export function BedCard({ p, now, highlight }: { p: Patient; now: number; highli
 
       <div className="mt-3 flex flex-wrap items-center gap-2 text-[14px] text-ink-2">
         <span>Checked {ago(now - lastCheck(p))}</span>
-        {due.fhrDue && <span className="chip !py-0.5 bg-watch-tint text-watch">Heart check due</span>}
-        {due.dilationDue && <span className="chip !py-0.5 bg-watch-tint text-watch">PV due</span>}
+        {due.length > 0 && (
+          <span className="chip !py-0.5 bg-watch-tint text-watch" data-testid={`due-${p.bed}`}>
+            Due: {joinLabels(due.slice(0, 3).map((d) => d.label))}{due.length > 3 ? ` +${due.length - 3}` : ''}
+          </span>
+        )}
       </div>
     </a>
   )
