@@ -4,7 +4,7 @@
 
 /*
  * Janam design system.
- * Day (default): fresh off-white ground, white cards, lagoon-teal brand.
+ * Day (default): fresh off-white ground, white cards, deep-green brand.
  * Night: deep teal ink for night shifts (opt-in in Settings).
  * Status colours (ok / watch / crit) are reserved for clinical state and always
  * ship with an icon and a label, never colour alone.
@@ -18,9 +18,9 @@
   --ink-2: #586d6e;
   --line: #e0e8e6;
   --grid: #edf2f1;
-  --data: #0a7c86;
+  --data: #0b7a55;
   --brand-ink: #ffffff;
-  --brand-tint: #e2f2f1;
+  --brand-tint: #e4f4ec;
   --ok: #16794a;
   --ok-tint: #e5f5ec;
   --watch: #9a5800;
@@ -28,7 +28,7 @@
   --watch-tint: #fff3df;
   --crit: #c42a1f;
   --crit-tint: #fff0ee;
-  --focus: #0a7c86;
+  --focus: #0b7a55;
   --shadow: 0 1px 2px rgb(18 41 43 / 0.05), 0 8px 24px -12px rgb(18 41 43 / 0.12);
   color-scheme: light;
 }
@@ -41,9 +41,9 @@
   --ink-2: #9fb5b2;
   --line: #264244;
   --grid: #1a3134;
-  --data: #4fc6cc;
-  --brand-ink: #062326;
-  --brand-tint: #133a3d;
+  --data: #4cd39b;
+  --brand-ink: #05231a;
+  --brand-tint: #123a2c;
   --ok: #4cc98a;
   --ok-tint: #12322a;
   --watch: #f2b648;
@@ -51,7 +51,7 @@
   --watch-tint: #33290f;
   --crit: #ff6b62;
   --crit-tint: #3a1b1c;
-  --focus: #4fc6cc;
+  --focus: #4cd39b;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.3);
   color-scheme: dark;
 }
@@ -177,6 +177,13 @@ h1, h2, h3 {
   text-underline-offset: 4px;
 }
 
+/* Landing hero: enters once on load */
+@keyframes hero-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+.hero-enter { animation: hero-in 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
 /* Listening pulse: the only ambient motion in the app */
 @keyframes ring {
   0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--data) 45%, transparent); }
@@ -195,7 +202,7 @@ h1, h2, h3 {
 .just-updated { animation: flash 1.6s ease-out; }
 
 @media (prefers-reduced-motion: reduce) {
-  .listening-ring, .speak-bar, .just-updated { animation: none; }
+  .listening-ring, .speak-bar, .just-updated, .hero-enter { animation: none; }
   a.card, .btn { transition: none; }
   a.card:hover, .btn:hover, .btn:active { transform: none; }
 }
@@ -207,7 +214,7 @@ h1, h2, h3 {
 @media print {
   .dark {
     --bg: #ffffff; --paper: #ffffff; --raised: #eef3f2; --ink: #12292b; --ink-2: #586d6e; --line: #e0e8e6;
-    --grid: #edf2f1; --data: #0a7c86; --brand-tint: #e2f2f1; --ok: #16794a; --ok-tint: #e5f5ec; --watch: #9a5800;
+    --grid: #edf2f1; --data: #0b7a55; --brand-tint: #e4f4ec; --ok: #16794a; --ok-tint: #e5f5ec; --watch: #9a5800;
     --watch-tint: #fff3df; --crit: #c42a1f; --crit-tint: #fff0ee; color-scheme: light;
   }
   html { font-size: 12px; }
