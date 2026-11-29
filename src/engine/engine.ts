@@ -8,6 +8,7 @@
 import { phrase } from '../config/languages'
 import type { RangedField } from '../config/clinicalRules'
 import { newAlerts } from '../lib/alerts'
+import { clarificationFor, dueChecks, joinLabels, type Clarification } from '../lib/checks'
 import { clock } from '../lib/clock'
 import { normalizeNumbers } from '../lib/numbers'
 import {
@@ -48,12 +49,21 @@ type Pending =
       at: number
     }
   | { kind: 'bed'; intent: Intent; ext: Extraction; transcript: string; at: number }
+  /** After a save: waiting for the forgotten or overdue observations, or a missing detail. */
+  | { kind: 'followup'; bed: number; patientId: string; expect: Clarification | null; sys?: number; at: number }
 
 let pending: Pending | null = null
+/** Last time we asked about overdue observations, per patient, so we never nag. */
+const dueAskedAt = new Map<string, number>()
+const DUE_ASK_GAP = 10 * 60_000
+const SKIP = /(?:^|\s)(?:skip|later|baad mein|baad me|abhi nahi|nahi abhi|chhodo|rehne do|बाद में|स्किप|रहने दो)(?=$|[\s,.!?])/i
+
+export type FollowUp = 'full' | 'clarify' | 'none'
 const PENDING_TTL = 45_000
 
 export function resetEngine() {
   pending = null
+  dueAskedAt.clear()
 }
 
 export function pendingQuestion(): string | null {
@@ -106,7 +116,7 @@ function alertSpeech(p: Patient, alerts: Alert[]): string {
 }
 
 /** Save a validated reading (or admission), announce alerts. */
-function commit(bed: number, patientId: string | null, fields: Partial<ReadingFields>, low: FieldKey[], transcript: string, prefix = ''): Reply {
+function commit(bed: number, patientId: string | null, fields: Partial<ReadingFields>, low: FieldKey[], transcript: string, prefix = '', followUp: FollowUp = 'full'): Reply {
   let patient: Patient
   let confirm: string
   if (patientId === null) {
@@ -122,22 +132,40 @@ function commit(bed: number, patientId: string | null, fields: Partial<ReadingFi
   const alerts = newAlerts(fresh)
   markAnnounced(fresh.id, alerts.map((a) => a.key))
   const red = alerts.some((a) => a.severity === 'red')
+  const ask = red || followUp === 'none' ? null : followUpQuestion(fresh, fields, followUp)
   return {
-    say: [prefix, confirm, alertSpeech(fresh, alerts)].filter(Boolean).join(' '),
-    kind: alerts.length ? 'alert' : 'ok',
+    say: [prefix, confirm, alertSpeech(fresh, alerts), ask].filter(Boolean).join(' '),
+    kind: alerts.length ? 'alert' : ask ? 'ask' : 'ok',
     patientId: fresh.id,
     alerts,
     referralFor: red ? fresh.id : undefined,
+    listenAgain: ask ? true : undefined,
   }
 }
 
-function validateAndCommit(bed: number, patientId: string | null, fields: Partial<ReadingFields>, low: FieldKey[], transcript: string, prefix = ''): Reply {
+/** Ask for a missing detail of what was just said, else for overdue observations. Sets `pending`. */
+function followUpQuestion(p: Patient, fields: Partial<ReadingFields>, mode: FollowUp): string | null {
+  const clar = clarificationFor(fields)
+  if (clar) {
+    pending = { kind: 'followup', bed: p.bed, patientId: p.id, expect: clar, sys: fields.bp_systolic ?? undefined, at: Date.now() }
+    return clar === 'contraction_duration' ? say('askDuration', { b: p.bed }) : say('askDiastolic', { b: p.bed, sys: fields.bp_systolic! })
+  }
+  if (mode !== 'full') return null
+  if (Date.now() - (dueAskedAt.get(p.id) ?? 0) < DUE_ASK_GAP) return null
+  const due = dueChecks(p, clock.now(), Object.keys(fields) as FieldKey[])
+  if (!due.length) return null
+  dueAskedAt.set(p.id, Date.now())
+  pending = { kind: 'followup', bed: p.bed, patientId: p.id, expect: null, at: Date.now() }
+  return say('followUpDue', { b: p.bed, items: joinLabels(due.slice(0, 4).map((d) => d.label)) })
+}
+
+function validateAndCommit(bed: number, patientId: string | null, fields: Partial<ReadingFields>, low: FieldKey[], transcript: string, prefix = '', followUp: FollowUp = 'full'): Reply {
   const problem = findRangeProblem(fields)
   if (problem) {
     const r = askRange({ kind: 'range', bed, patientId, fields, low, transcript, problem, at: Date.now() })
     return prefix ? { ...r, say: `${prefix} ${r.say}` } : r
   }
-  return commit(bed, patientId, fields, low, transcript, prefix)
+  return commit(bed, patientId, fields, low, transcript, prefix, followUp)
 }
 
 async function extract(normalised: string): Promise<Extraction> {
@@ -165,6 +193,35 @@ export async function handle(raw: string, opts: HandleOptions = {}): Promise<Rep
 
   const norm = applySelfCorrections(normalizeNumbers(text))
   let intent = detectIntent(norm, pending?.kind === 'range')
+
+  // 0. Answering a follow-up ("BP and temperature also due", "how long do they last?")
+  if (pending?.kind === 'followup') {
+    const p = pending
+    const spokenBed = extractBed(norm)
+    if (SKIP.test(norm)) {
+      pending = null
+      return { say: say('skipped'), kind: 'info' }
+    }
+    if (spokenBed !== null && spokenBed !== p.bed) {
+      pending = null // a command for another bed
+    } else if (intent === 'reading' || intent === 'yes' || intent === 'no') {
+      // A named measurement ("dhadkan 170", "40 second") wins over a bare number.
+      const ext = await extract(norm)
+      if (hasAnyReading(ext)) {
+        pending = null
+        return validateAndCommit(p.bed, p.patientId, fieldsOf(ext), ext.low_confidence_fields, raw, '', 'clarify')
+      }
+      const n = p.expect ? firstNumber(norm.replace(/(?:bed|बेड)\s*\d+/i, ' ')) : null
+      if (n !== null) {
+        pending = null
+        const f: Partial<ReadingFields> = p.expect === 'contraction_duration' ? { contraction_duration_sec: n } : { bp_systolic: p.sys ?? null, bp_diastolic: n }
+        return validateAndCommit(p.bed, p.patientId, f, [], raw, '', 'none')
+      }
+      pending = null
+    } else {
+      pending = null
+    }
+  }
 
   // 1. Answering "did you say 14 or 140?"
   if (pending?.kind === 'range') {
