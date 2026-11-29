@@ -15,6 +15,7 @@ import {
   applySelfCorrections, detectIntent, extractBed, extractDelivery, extractRules, hasAnyReading, stripWakeWord, type Intent,
 } from '../lib/parse'
 import { findRangeProblem, FIELD_LABEL, inRange, type RangeProblem } from '../lib/ranges'
+import { buildReport } from '../lib/report'
 import { fmtNum, handoverText, readBed, spokenParts } from '../lib/summary'
 import { llmKey } from '../services/keys'
 import { settings } from '../store/settings'
@@ -283,6 +284,17 @@ export async function handle(raw: string, opts: HandleOptions = {}): Promise<Rep
     case 'undo': {
       const bed = undoLast()
       return bed === null ? { say: say('nothingToUndo'), kind: 'info' } : { say: say('undone', { b: bed }), kind: 'ok' }
+    }
+
+    case 'report': {
+      const r = buildReport(ward.get(), clock.now())
+      const ackTime = r.medianAckMinutes === null ? '' : ` Median time to acknowledge ${Math.max(1, Math.round(r.medianAckMinutes))} minutes.`
+      const checks = r.checksDue ? ` ${Math.round((r.checksOnTime / r.checksDue) * 100)} percent of checks on schedule.` : ''
+      return {
+        say: `Shift report. ${r.women} women, ${r.readings} entries.${checks} ${r.alerts.length} alerts, ${r.openNow} still open.${ackTime}`,
+        kind: 'info',
+        navigate: '#/report',
+      }
     }
 
     case 'handover': {
