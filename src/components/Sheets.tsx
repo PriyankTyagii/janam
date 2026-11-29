@@ -116,6 +116,12 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           />
         </label>
 
+        <div>
+          <label className="font-semibold" htmlFor="nurse">Nurse on duty</label>
+          <p className="text-[15px] text-ink-2">Your name is stamped on every entry and acknowledgement, for the shift report.</p>
+          <input id="nurse" data-testid="nurse-name" autoComplete="name" className={field} placeholder="Sister Meena" value={s.nurseName} onChange={(e) => updateSettings({ nurseName: e.target.value })} />
+        </div>
+
         <DoctorAlerts />
 
         <div>
