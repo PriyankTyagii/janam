@@ -83,7 +83,7 @@ npx vite preview --port 4173 & npm run e2e   # Playwright: runs Demo mode end to
 - Vitest and Playwright for tests
 - Every external call goes through [`src/services/`](src/services), so keys and providers can be swapped in one place
 
-The typeface is Atkinson Hyperlegible Next, which the Braille Institute designed for low-vision readers. It keeps numbers readable from an arm's length away. Night mode is the default, for night shifts.
+The design is light by default: white cards on a fresh off-white ground with a lagoon-teal brand colour, and status colours (green, amber, red) kept only for clinical state, always with an icon and a label. The typeface is Lexend, designed for reading ease, with Noto Sans Devanagari for Hindi; vitals are set large in tabular numerals so they read from an arm's length away. Night mode is one switch away in Settings.
 
 ## Clinical disclaimer
 
