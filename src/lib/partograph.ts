@@ -68,7 +68,7 @@ export function latestValues(p: Patient): ReadingFields & { times: Partial<Recor
     out[k] = r ? r[k] : null
     if (r) (out.times as Record<string, number>)[k] = r.time
   }
-  return out as ReadingFields & { times: Partial<Record<keyof ReadingFields, number>> }
+  return out as unknown as ReadingFields & { times: Partial<Record<keyof ReadingFields, number>> }
 }
 
 /** Last time anything was recorded for this patient. */
