@@ -164,10 +164,18 @@ export function normalizeNumbers(input: string): string {
       toks[k].text === 'and' && (toks[k - 1]?.value ?? 0) >= 100 && toks[k - 1].value! % 100 === 0 && toks[k + 1]?.value !== undefined
     while (j < toks.length && (toks[j].value !== undefined || isHundredAnd(j))) j++
     const run = toks.slice(i, j).filter((t) => t.value !== undefined)
-    if (run.some((t) => t.fromWord)) {
-      for (const v of combineRun(run.map((t) => t.value!))) merged.push({ text: fmt(v), value: v })
-    } else {
-      merged.push(...run)
+    // Combine consecutive spoken words only. A digit never merges with a word:
+    // "bed 150 six centimetre" is bed 150 and 6 cm, not 156.
+    let k = 0
+    while (k < run.length) {
+      if (!run[k].fromWord) {
+        merged.push(run[k++])
+        continue
+      }
+      let m = k
+      while (m < run.length && run[m].fromWord) m++
+      for (const v of combineRun(run.slice(k, m).map((t) => t.value!))) merged.push({ text: fmt(v), value: v })
+      k = m
     }
     i = j
   }
