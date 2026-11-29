@@ -98,7 +98,9 @@ async function say(text) {
   await page.getByLabel('Settings').click()
   await page.getByTestId('typed-command').fill(text)
   await page.getByTestId('typed-command').press('Enter')
-  await page.waitForTimeout(400)
+  // Wait for the engine to finish (an LLM call can take ~1 s when a key is set)
+  await page.waitForFunction(() => !/Writing/.test(document.querySelector('[data-testid="voice-status"]')?.textContent ?? ''), null, { timeout: 30000 })
+  await page.waitForTimeout(300)
   return page.getByTestId('reply').textContent()
 }
 let r = await say('New patient Bed 3, active labour, four centimetre')
