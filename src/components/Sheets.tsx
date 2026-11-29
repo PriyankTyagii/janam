@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { processTranscript, syncWakeWord } from '../engine/voice'
 import { loadStressWard } from '../demo/stress'
+import { signOutUser, useAuth } from '../services/auth'
 import { newTopic, notifyTest, subscribeUrl } from '../services/notify'
 import { useNow } from '../hooks'
 import { referralText, whatsappLink } from '../lib/summary'
@@ -87,6 +88,8 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
   return (
     <Sheet title="Settings" onClose={onClose}>
       <div className="space-y-5 text-[16px]">
+        <Account onClose={onClose} />
+
         <label className="flex items-center justify-between gap-4">
           <span>
             <span className="block font-semibold">Wake word “Janam”</span>
@@ -229,5 +232,20 @@ function DoctorAlerts() {
         </div>
       )}
     </section>
+  )
+}
+
+function Account({ onClose }: { onClose: () => void }) {
+  const user = useAuth()
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-raised p-4" data-testid="account">
+      <div className="min-w-0">
+        <span className="block font-semibold">{user.status === 'guest' ? 'Guest' : user.name || 'Signed in'}</span>
+        <span className="block truncate text-[14px] text-ink-2">{user.status === 'guest' ? 'Demo only. Create an account to keep your ward.' : user.email}</span>
+      </div>
+      <button type="button" className="btn btn-secondary" onClick={() => { onClose(); void signOutUser() }} data-testid="sign-out">
+        {user.status === 'guest' ? 'Leave guest mode' : 'Sign out'}
+      </button>
+    </div>
   )
 }
