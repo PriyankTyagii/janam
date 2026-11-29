@@ -97,3 +97,20 @@ describe('alert acknowledgement', () => {
     expect(r.say).toMatch(/No open alert/)
   })
 })
+
+describe('undo and the alert log', () => {
+  it('retracts, not deletes, the alert raised by an undone entry', async () => {
+    const { openAlerts } = await import('../src/store/ward')
+    await handle('new patient bed 3 five centimetre')
+    await handle('skip')
+    await handle('bed 3 dhadkan 170')
+    expect(openAlerts()).toHaveLength(1)
+    await handle('galat hai')
+    expect(openAlerts()).toHaveLength(0)
+    expect(ward.get().alerts[0].retractedAt).toBeTypeOf('number')
+    // A genuine repeat after the undo raises (and announces) a fresh alert.
+    const r = await handle('bed 3 dhadkan 172')
+    expect(r.say).toMatch(/Alert, Bed 3/)
+    expect(openAlerts()).toHaveLength(1)
+  })
+})
