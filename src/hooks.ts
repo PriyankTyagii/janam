@@ -74,8 +74,8 @@ export function useThemeColors(forceLight = false): ThemeColors {
   }, [theme])
   if (forceLight) {
     return {
-      ink: '#10302d', ink2: '#4a6461', line: '#cfdfd9', grid: '#e4eeea', data: '#2f6fdb', ok: '#1d8553',
-      watch: '#a86f00', watchLine: '#d99a1e', crit: '#c4232a', paper: '#ffffff',
+      ink: '#12292b', ink2: '#586d6e', line: '#e0e8e6', grid: '#edf2f1', data: '#0a7c86', ok: '#16794a',
+      watch: '#9a5800', watchLine: '#e3961a', crit: '#c42a1f', paper: '#ffffff',
     }
   }
   return c

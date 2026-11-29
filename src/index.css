@@ -2,50 +2,62 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Day chart: cool mint paper. Night ward: deep teal ink. Status colours are reserved for clinical state. */
+/*
+ * Janam design system.
+ * Day (default): fresh off-white ground, white cards, lagoon-teal brand.
+ * Night: deep teal ink for night shifts (opt-in in Settings).
+ * Status colours (ok / watch / crit) are reserved for clinical state and always
+ * ship with an icon and a label, never colour alone.
+ */
 :root,
 .light-sheet {
-  --bg: #f2f6f4;
+  --bg: #f4f7f6;
   --paper: #ffffff;
-  --raised: #e8f0ec;
-  --ink: #10302d;
-  --ink-2: #4a6461;
-  --line: #cfdfd9;
-  --grid: #e4eeea;
-  --data: #2f6fdb;
-  --ok: #1d8553;
-  --ok-tint: #e2f3ea;
-  --watch: #a86f00;
-  --watch-line: #d99a1e;
-  --watch-tint: #fff3d6;
-  --crit: #c4232a;
-  --crit-tint: #fde8e9;
-  --focus: #2f6fdb;
+  --raised: #eef3f2;
+  --ink: #12292b;
+  --ink-2: #586d6e;
+  --line: #e0e8e6;
+  --grid: #edf2f1;
+  --data: #0a7c86;
+  --brand-ink: #ffffff;
+  --brand-tint: #e2f2f1;
+  --ok: #16794a;
+  --ok-tint: #e5f5ec;
+  --watch: #9a5800;
+  --watch-line: #e3961a;
+  --watch-tint: #fff3df;
+  --crit: #c42a1f;
+  --crit-tint: #fff0ee;
+  --focus: #0a7c86;
+  --shadow: 0 1px 2px rgb(18 41 43 / 0.05), 0 8px 24px -12px rgb(18 41 43 / 0.12);
   color-scheme: light;
 }
 
 .dark {
-  --bg: #0e1d20;
-  --paper: #14272b;
-  --raised: #1a3035;
-  --ink: #e8f1ee;
-  --ink-2: #9db3af;
-  --line: #2a4648;
-  --grid: #1b3337;
-  --data: #86b4ff;
-  --ok: #46c487;
-  --ok-tint: #11302a;
-  --watch: #f2b844;
-  --watch-line: #f2b844;
+  --bg: #0d1c1e;
+  --paper: #132729;
+  --raised: #1a3134;
+  --ink: #e9f2f0;
+  --ink-2: #9fb5b2;
+  --line: #264244;
+  --grid: #1a3134;
+  --data: #4fc6cc;
+  --brand-ink: #062326;
+  --brand-tint: #133a3d;
+  --ok: #4cc98a;
+  --ok-tint: #12322a;
+  --watch: #f2b648;
+  --watch-line: #f2b648;
   --watch-tint: #33290f;
-  --crit: #ff6166;
-  --crit-tint: #3b1a1f;
-  --focus: #86b4ff;
+  --crit: #ff6b62;
+  --crit-tint: #3a1b1c;
+  --focus: #4fc6cc;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3);
   color-scheme: dark;
 }
 
 @theme inline {
-  --font-sans: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, -apple-system, 'Noto Sans', sans-serif;
+  --font-sans: 'Lexend', 'Noto Sans Devanagari', system-ui, -apple-system, 'Noto Sans', sans-serif;
   --color-bg: var(--bg);
   --color-paper: var(--paper);
   --color-raised: var(--raised);
@@ -54,6 +66,9 @@
   --color-line: var(--line);
   --color-grid: var(--grid);
   --color-data: var(--data);
+  --color-brand: var(--data);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-tint: var(--brand-tint);
   --color-ok: var(--ok);
   --color-ok-tint: var(--ok-tint);
   --color-watch: var(--watch);
@@ -63,7 +78,7 @@
 }
 
 html {
-  font-size: 18px;
+  font-size: 17px;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -72,28 +87,88 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-feature-settings: 'tnum' 1;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+  letter-spacing: -0.015em;
 }
 
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
-  border-radius: 6px;
-}
-
-/* Partograph graph paper */
-.graph-paper {
-  background-image:
-    linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 18px 18px;
-  background-position: -1px -1px;
+  border-radius: 10px;
 }
 
 .num {
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
+}
+
+/* ---- One system: one card, one button family, one chip ---- */
+@layer components {
+  .card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+  }
+  a.card {
+    display: block;
+    transition: transform 160ms ease-out, box-shadow 160ms ease-out, border-color 160ms ease-out;
+  }
+  a.card:hover {
+    transform: translateY(-2px);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.55rem 1.1rem;
+    border-radius: 14px;
+    font-weight: 600;
+    font-size: 1rem;
+    white-space: nowrap;
+    border: 1px solid transparent;
+    transition: transform 120ms ease-out, background-color 160ms ease-out, border-color 160ms ease-out;
+    cursor: pointer;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: translateY(0) scale(0.98); }
+  .btn:disabled { opacity: 0.45; cursor: default; transform: none; }
+  .btn-primary { background: var(--data); color: var(--brand-ink); }
+  .btn-primary:hover { background: color-mix(in srgb, var(--data) 88%, black); }
+  .btn-secondary { background: var(--paper); color: var(--ink); border-color: var(--line); }
+  .btn-secondary:hover { border-color: var(--ink-2); }
+  .btn-danger { background: var(--crit); color: #fff; }
+  .btn-whatsapp { background: #1f9d55; color: #fff; }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 999px;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .field {
+    min-height: 48px;
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    padding: 0 0.85rem;
+    color: var(--ink);
+    font-size: 1rem;
+  }
 }
 
 .low-conf {
@@ -104,34 +179,29 @@ body {
 
 /* Listening pulse: the only ambient motion in the app */
 @keyframes ring {
-  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--data) 55%, transparent); }
-  100% { box-shadow: 0 0 0 22px transparent; }
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--data) 45%, transparent); }
+  100% { box-shadow: 0 0 0 18px transparent; }
 }
-.listening-ring {
-  animation: ring 1.2s ease-out infinite;
-}
+.listening-ring { animation: ring 1.2s ease-out infinite; }
 @keyframes bars {
   0%, 100% { transform: scaleY(0.35); }
   50% { transform: scaleY(1); }
 }
-.speak-bar {
-  animation: bars 0.9s ease-in-out infinite;
-  transform-origin: center;
-}
+.speak-bar { animation: bars 0.9s ease-in-out infinite; transform-origin: center; }
 @keyframes flash {
-  0% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--data) 60%, transparent); }
-  100% { box-shadow: 0 0 0 0 transparent; }
+  0% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--data) 45%, transparent); }
+  100% { box-shadow: var(--shadow); }
 }
-.just-updated {
-  animation: flash 1.6s ease-out;
-}
+.just-updated { animation: flash 1.6s ease-out; }
 
 @media (prefers-reduced-motion: reduce) {
   .listening-ring, .speak-bar, .just-updated { animation: none; }
+  a.card, .btn { transition: none; }
+  a.card:hover, .btn:hover, .btn:active { transform: none; }
 }
 
-/* Recharts tweaks */
-.recharts-cartesian-axis-tick-value { fill: var(--ink-2); font-size: 13px; }
+/* Recharts */
+.recharts-cartesian-axis-tick-value { fill: var(--ink-2); font-size: 12px; }
 .recharts-tooltip-wrapper { outline: none; }
 
 @media print {
@@ -139,5 +209,6 @@ body {
   body { background: #fff; }
   .no-print { display: none !important; }
   .print-sheet { color: #000; }
+  .card { box-shadow: none; }
   @page { size: A4 landscape; margin: 12mm; }
 }

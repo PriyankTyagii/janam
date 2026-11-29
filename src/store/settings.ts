@@ -11,7 +11,7 @@ export interface Settings {
 
 const DEFAULTS: Settings = {
   lang: 'hi',
-  theme: 'dark',
+  theme: 'light',
   wakeWord: true,
   sarvamKey: '',
   llmKey: '',

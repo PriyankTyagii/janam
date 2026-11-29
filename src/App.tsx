@@ -21,7 +21,7 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', s.theme === 'dark')
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', s.theme === 'dark' ? '#0E1D20' : '#F2F6F4')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', s.theme === 'dark' ? '#0D1C1E' : '#F4F7F6')
   }, [s.theme])
 
   useEffect(() => {
