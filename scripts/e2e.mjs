@@ -42,7 +42,8 @@ await page.waitForFunction(() => document.querySelector('[data-testid="reply"]')
 ok('range check asked back about 14 vs 140')
 
 // Finale: referral sheet opens after the action line is crossed
-await page.getByTestId('referral-sheet').waitFor({ timeout: 60000 }).catch(async (e) => {
+await page.waitForFunction(() => /action line/.test(document.querySelector('[data-testid="reply"]')?.textContent ?? ''), null, { timeout: 90000 })
+await page.getByTestId('referral-sheet').waitFor({ timeout: 10000 }).catch(async (e) => {
   console.error('status:', await page.getByTestId('voice-status').textContent())
   console.error('reply:', await page.getByTestId('reply').textContent().catch(() => null))
   console.error('errors:', errors)
@@ -58,12 +59,20 @@ if (!/action line/i.test(reply ?? '')) fail(`spoken alert missing action line: $
 else ok(`spoken alert: "${reply}"`)
 await page.screenshot({ path: `${SHOTS}/referral.png` })
 
-// Wait for demo to finish
-await page.getByTestId('exit-demo').waitFor()
+// The rest of the story: acknowledgement, undo retraction, delivery, report
+await page.getByTestId('alerts-view').waitFor({ timeout: 30000 })
+ok('demo opens the Alerts screen for "dekh liya"')
+await page.getByTestId('delivered-banner').waitFor({ timeout: 30000 })
+ok('demo delivers Bed 3 and offers the printable partograph')
+await page.getByTestId('report-view').waitFor({ timeout: 30000 })
 await page.waitForFunction(() => !document.querySelector('[data-testid="voice-status"]')?.textContent?.startsWith('Demo, step'), null, { timeout: 30000 })
-await page.keyboard.press('Escape')
+const alertLog = await page.getByTestId('alert-table').textContent()
+if (!/Retracted/.test(alertLog) || !/fetal|action line/i.test(alertLog)) fail(`report alert log: ${alertLog.slice(0, 200)}`)
+else ok('demo ends on the shift report, with the undone fever alert shown as retracted')
 
-// Chart view (the demo navigated to Bed 2 on "Read Bed 2")
+// Chart view for Bed 2
+await page.goto(`${BASE}?mute=1&guest=1#/`)
+await page.getByTestId('bed-card-2').click()
 await page.getByTestId('bed-view').waitFor()
 const marks = await page.locator('[data-testid="partograph-chart"] .recharts-scatter-symbol, [data-testid="partograph-chart"] .recharts-symbols').count()
 const lines = await page.locator('[data-testid="partograph-chart"] .recharts-reference-line').count()
