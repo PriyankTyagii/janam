@@ -42,7 +42,7 @@ Janam turns the partograph into a conversation. The phone sits on a stand an arm
 - **“Sorry, please repeat.”** If there is no bed or no reading in what it heard, Janam asks again and listens for 8 more seconds.
 - **Accents and code-mixing.** With a key, speech goes to Sarvam **saaras:v3** with automatic language detection in `codemix` mode, so English medical words stay English and Indic words stay in their own script. Without a key, it falls back to the browser's Web Speech API.
 - **Number words are normalised to digits before extraction** in English, Hindi, Marathi, Kannada, Tamil, Telugu and Bengali, romanised or in native script. For example, “chhe”, “aaru”, “six” and “छह” all become 6, and “ek sau chalis”, “nooru nalavattu” and “one forty” all become 140. “Saadhe paanch” becomes 5.5. See [`src/lib/numbers.ts`](src/lib/numbers.ts).
-- **Extraction.** The normalised transcript goes to Claude, which returns strict JSON (bed, dilation, FHR, contractions, duration, pulse, BP, temperature, liquor, notes, with null for anything not said). With no key, or if the call fails, an on-device rule parser does the same job.
+- **Extraction.** The normalised transcript goes to an LLM (Groq or xAI Grok), which returns strict JSON (bed, dilation, FHR, contractions, duration, pulse, BP, temperature, liquor, notes, with null for anything not said). With no key, or if the call fails, an on-device rule parser does the same job.
 - **Range checks.** Implausible values are asked back: “Bed 3, did you say 14 or 140?” Janam saves only after “haan” or a corrected number. Ranges: FHR 60–220, dilation 0–10, systolic 70–220, diastolic 40–140, pulse 40–180, temperature 34–42 °C.
 - **Self-corrections.** In “140, nahi, 145”, the last value wins.
 - **Missing bed.** Janam asks “Which bed?”. If only one bed is active, it assumes that bed and says so.
@@ -61,7 +61,8 @@ Open the printed URL in Chrome or Edge. Both keys are optional:
 | Key | What it adds | Without it |
 |---|---|---|
 | `VITE_SARVAM_API_KEY` | Sarvam saaras:v3 speech-to-text and Bulbul v3 voice replies | Browser speech recognition and `speechSynthesis` |
-| `VITE_LLM_API_KEY` (Anthropic) | Claude extraction of chart fields | On-device rule parser |
+| `VITE_LLM_API_KEY` | LLM extraction of chart fields. A Groq key (`gsk_…`) uses `openai/gpt-oss-120b`; an xAI key (`xai-…`) uses Grok | On-device rule parser |
+| `VITE_LLM_MODEL` | Override the model | Provider default |
 
 You can also paste keys into **Settings** in the app. They are stored only in that browser. Keys in a front-end bundle can be read by anyone who has the page, so never deploy a build with real keys. For production, put a small proxy in front of `src/services/`.
 
@@ -77,7 +78,7 @@ npx vite preview --port 4173 & npm run e2e   # Playwright: runs Demo mode end to
 - Recharts for the partograph and vitals charts
 - `localStorage` for ward data (Demo mode uses separate storage and never touches the real ward)
 - Sarvam AI: saaras:v3 speech-to-text and Bulbul v3 text-to-speech
-- Anthropic Claude (`claude-opus-5-5`, low effort, strict JSON schema output) for extraction
+- Groq (`openai/gpt-oss-120b`, about 1 s per reading) or xAI Grok (`grok-4.20-0309-non-reasoning`) for extraction, with strict JSON schema output. The provider is picked from the key
 - Web Speech API for the wake word and as a no-key fallback
 - Vitest and Playwright for tests
 - Every external call goes through [`src/services/`](src/services), so keys and providers can be swapped in one place
