@@ -27,6 +27,8 @@ export interface Reading extends ReadingFields {
   time: number
   lowConfidence: FieldKey[]
   transcript?: string
+  /** Nurse on duty when this was recorded (accountability). */
+  by?: string
 }
 
 export interface Delivery {
@@ -68,6 +70,10 @@ export interface AlertEvent {
   /** Real wall-clock time, for repeat and escalation timers. */
   raisedReal: number
   ackAt?: number
+  /** Nurse who acknowledged. */
+  ackBy?: string
+  /** Set when the entry that raised it was undone. Kept for the audit trail. */
+  retractedAt?: number
   /** Wall-clock times the on-call doctor was notified. */
   notified: number[]
   lastRepeatReal?: number

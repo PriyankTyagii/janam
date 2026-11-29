@@ -11,6 +11,8 @@ export interface Settings {
   notifyTopic: string
   /** ntfy server; a hospital can self-host one inside its network. */
   notifyServer: string
+  /** Nurse on duty: stamped on every entry and acknowledgement. */
+  nurseName: string
 }
 
 const DEFAULTS: Settings = {
@@ -21,6 +23,7 @@ const DEFAULTS: Settings = {
   llmKey: '',
   notifyTopic: '',
   notifyServer: 'https://ntfy.sh',
+  nurseName: '',
 }
 
 export const settings = createStore<Settings>(loadJSON('janam:settings', DEFAULTS), () => 'janam:settings')
