@@ -199,7 +199,7 @@ export async function handle(raw: string, opts: HandleOptions = {}): Promise<Rep
   let carried: Extraction | null = null
   if (pending?.kind === 'bed') {
     const p = pending
-    const bed = extractBed(norm) ?? (norm.trim().match(/^\d{1,2}$/) ? Number(norm.trim()) : null)
+    const bed = extractBed(norm) ?? (norm.trim().match(/^\d{1,3}$/) ? Number(norm.trim()) : null)
     if (bed !== null) {
       pending = null
       carried = { ...p.ext, bed }
