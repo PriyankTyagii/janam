@@ -15,7 +15,7 @@ function Sheet({ title, onClose, children, testid }: { title: string; onClose: (
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
   return (
-    <div className="no-print fixed inset-0 z-40 flex items-end justify-center bg-black/40 sm:items-center" onClick={onClose}>
+    <div className="no-print fixed inset-0 z-40 flex items-end justify-center bg-[#0b1f21]/45 backdrop-blur-[2px] sm:items-center" onClick={onClose}>
       <div
         ref={ref}
         tabIndex={-1}
@@ -24,11 +24,11 @@ function Sheet({ title, onClose, children, testid }: { title: string; onClose: (
         aria-label={title}
         data-testid={testid}
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl border-2 border-line bg-paper p-6 shadow-2xl outline-none sm:rounded-3xl"
+        className="max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-t-[28px] border border-line bg-paper p-6 shadow-2xl outline-none sm:rounded-[28px]"
       >
         <div className="mb-4 flex items-start justify-between gap-4">
-          <h2 className="text-[1.6rem] font-extrabold tracking-tight">{title}</h2>
-          <button type="button" onClick={onClose} className="rounded-lg border-2 border-line px-3 py-1.5 text-[16px] font-bold">
+          <h2 className="text-[1.45rem] font-bold">{title}</h2>
+          <button type="button" onClick={onClose} className="btn btn-secondary">
             Close
           </button>
         </div>
@@ -49,14 +49,14 @@ export function ReferralSheet() {
   const close = () => patchUI({ referralFor: null })
   return (
     <Sheet title={`Send referral for Bed ${p.bed}`} onClose={close} testid="referral-sheet">
-      <p className="rounded-xl border-2 border-crit bg-crit-tint p-4 text-[17px] leading-relaxed" data-testid="referral-text">{text}</p>
+      <p className="rounded-2xl border border-crit/40 bg-crit-tint p-4 text-[16px] leading-relaxed" data-testid="referral-text">{text}</p>
       <div className="mt-4 flex flex-wrap gap-3">
         <a
           href={whatsappLink(text)}
           target="_blank"
           rel="noreferrer"
           data-testid="whatsapp-link"
-          className="rounded-xl bg-[#1f9d55] px-5 py-3 text-[18px] font-bold text-white"
+          className="btn btn-whatsapp"
         >
           Share on WhatsApp
         </a>
@@ -65,11 +65,11 @@ export function ReferralSheet() {
           onClick={() => {
             void navigator.clipboard?.writeText(text).then(() => setCopied(true))
           }}
-          className="rounded-xl border-2 border-line px-5 py-3 text-[18px] font-bold"
+          className="btn btn-secondary"
         >
           {copied ? 'Copied' : 'Copy text'}
         </button>
-        <a href={`#/bed/${p.id}`} onClick={close} className="rounded-xl border-2 border-line px-5 py-3 text-[18px] font-bold">
+        <a href={`#/bed/${p.id}`} onClick={close} className="btn btn-secondary">
           Open partograph
         </a>
       </div>
@@ -81,13 +81,13 @@ export function ReferralSheet() {
 export function SettingsSheet({ onClose }: { onClose: () => void }) {
   const s = useSettings()
   const [cmd, setCmd] = useState('')
-  const field = 'mt-1 h-12 w-full rounded-lg border-2 border-line bg-bg px-3 text-[17px] text-ink'
+  const field = 'field mt-1'
   return (
     <Sheet title="Settings" onClose={onClose}>
-      <div className="space-y-5 text-[17px]">
+      <div className="space-y-5 text-[16px]">
         <label className="flex items-center justify-between gap-4">
           <span>
-            <span className="block font-bold">Wake word “Janam”</span>
+            <span className="block font-semibold">Wake word “Janam”</span>
             <span className="text-[15px] text-ink-2">Listens continuously in Chrome and Edge. The mic button always works.</span>
           </span>
           <input
@@ -101,13 +101,27 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           />
         </label>
 
+        <label className="flex items-center justify-between gap-4">
+          <span>
+            <span className="block font-semibold">Night mode</span>
+            <span className="text-[15px] text-ink-2">Darker screen for night shifts.</span>
+          </span>
+          <input
+            type="checkbox"
+            data-testid="night-mode"
+            className="size-7 accent-[var(--data)]"
+            checked={s.theme === 'dark'}
+            onChange={(e) => updateSettings({ theme: e.target.checked ? 'dark' : 'light' })}
+          />
+        </label>
+
         <div>
-          <label className="font-bold" htmlFor="sarvam">Sarvam API key</label>
+          <label className="font-semibold" htmlFor="sarvam">Sarvam API key</label>
           <p className="text-[15px] text-ink-2">Speech-to-text (saaras:v3) and voice replies (Bulbul). Without it, the browser's own speech is used.</p>
           <input id="sarvam" type="password" autoComplete="off" className={field} value={s.sarvamKey} onChange={(e) => updateSettings({ sarvamKey: e.target.value.trim() })} onBlur={() => syncWakeWord()} />
         </div>
         <div>
-          <label className="font-bold" htmlFor="llm">Groq or xAI Grok API key</label>
+          <label className="font-semibold" htmlFor="llm">Groq or xAI Grok API key</label>
           <p className="text-[15px] text-ink-2">Turns speech into chart fields. Without it, the on-device rule parser is used.</p>
           <input id="llm" type="password" autoComplete="off" className={field} value={s.llmKey} onChange={(e) => updateSettings({ llmKey: e.target.value.trim() })} />
         </div>
@@ -122,17 +136,17 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
             setCmd('')
           }}
         >
-          <label className="font-bold" htmlFor="cmd">Type a command instead (for testing)</label>
+          <label className="font-semibold" htmlFor="cmd">Type a command instead (for testing)</label>
           <div className="mt-1 flex gap-2">
             <input id="cmd" data-testid="typed-command" className={field} placeholder="Bed 3, chhe centimetre, dhadkan 140" value={cmd} onChange={(e) => setCmd(e.target.value)} />
-            <button type="submit" className="mt-1 rounded-lg bg-data px-4 font-bold text-bg">Send</button>
+            <button type="submit" className="btn btn-primary mt-1">Send</button>
           </div>
         </form>
 
         {wardMode() === 'live' && (
           <button
             type="button"
-            className="rounded-lg border-2 border-crit px-4 py-2 font-bold text-crit"
+            className="btn btn-secondary !border-crit/50 !text-crit"
             onClick={() => {
               if (confirm('Clear all beds from this device? This cannot be undone.')) {
                 clearWard()
