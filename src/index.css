@@ -205,6 +205,11 @@ h1, h2, h3 {
 .recharts-tooltip-wrapper { outline: none; }
 
 @media print {
+  .dark {
+    --bg: #ffffff; --paper: #ffffff; --raised: #eef3f2; --ink: #12292b; --ink-2: #586d6e; --line: #e0e8e6;
+    --grid: #edf2f1; --data: #0a7c86; --brand-tint: #e2f2f1; --ok: #16794a; --ok-tint: #e5f5ec; --watch: #9a5800;
+    --watch-tint: #fff3df; --crit: #c42a1f; --crit-tint: #fff0ee; color-scheme: light;
+  }
   html { font-size: 12px; }
   body { background: #fff; }
   .no-print { display: none !important; }
