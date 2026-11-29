@@ -8,6 +8,8 @@ import { setMuted } from './services/tts'
 import { useSettings } from './store/settings'
 import { AlertsView } from './views/AlertsView'
 import { BedView } from './views/BedView'
+import { BoardView } from './views/BoardView'
+import { startSync } from './services/sync'
 import { HandoverView } from './views/HandoverView'
 import { PrintView } from './views/PrintView'
 import { ReportView } from './views/ReportView'
@@ -32,6 +34,7 @@ export default function App() {
 
   useEffect(() => startReminders(), [])
   useEffect(() => startAlertWatcher(), [])
+  useEffect(() => startSync(), [])
 
   return (
     <div className="min-h-screen">
@@ -42,6 +45,7 @@ export default function App() {
         {route.name === 'handover' && <HandoverView />}
         {route.name === 'alerts' && <AlertsView />}
         {route.name === 'report' && <ReportView />}
+        {route.name === 'board' && <BoardView onSettings={() => setShowSettings(true)} />}
         {route.name === 'print' && <PrintView id={route.id} />}
       </main>
       <VoiceDock />

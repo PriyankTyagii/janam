@@ -44,6 +44,7 @@ function Tabs({ route, className = '' }: { route: Route; className?: string }) {
       {tab('Ward', '#/', route.name === 'ward' || route.name === 'bed' || route.name === 'print')}
       {tab('Alerts', '#/alerts', route.name === 'alerts', open.length)}
       {tab('Handover', '#/handover', route.name === 'handover')}
+      {tab('Board', '#/board', route.name === 'board')}
       {tab('Report', '#/report', route.name === 'report')}
     </nav>
   )
@@ -60,7 +61,7 @@ export function Header({ route, onSettings }: { route: Route; onSettings: () => 
           <Logo />
           <span className="text-[1.35rem] font-bold tracking-tight">Janam</span>
         </a>
-        <Tabs route={route} className="ml-4 hidden w-[28rem] md:flex" />
+        <Tabs route={route} className="ml-4 hidden w-[34rem] lg:flex" />
         <div className="ml-auto flex items-center gap-2">
           <label className="sr-only" htmlFor="lang">Reply language</label>
           <select
@@ -78,7 +79,7 @@ export function Header({ route, onSettings }: { route: Route; onSettings: () => 
           </button>
         </div>
       </div>
-      <div className="mx-auto max-w-5xl px-4 pb-3 md:hidden">
+      <div className="mx-auto max-w-5xl px-4 pb-3 lg:hidden">
         <Tabs route={route} />
       </div>
       {inDemo && (
