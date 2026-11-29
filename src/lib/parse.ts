@@ -67,16 +67,32 @@ export function detectIntent(text: string, pendingConfirm = false): Intent {
   return 'reading'
 }
 
-const BED_RE = /(?:^|[\s,.])(?:bed|bedd|beds|bead|बेड|बेड़|ಬೆಡ್|பெட்|బెడ్|বেড|palang|पलंग|cot|khaat)\s*(?:no\.?|number|nambar|नंबर|नम्बर|#)?\s*(\d{1,2})(?=$|[\s,.:;!?]|\D)/i
-const BED_REVERSE_RE = /(?:^|[\s,.])(\d{1,2})\s*(?:number|नंबर)?\s*(?:bed|बेड)(?=$|[\s,.:;!?])/i
+const BED_RE = /(?:^|[\s,.])(?:bed|bedd|beds|bead|बेड|बेड़|ಬೆಡ್|பெட்|బెడ్|বেড|palang|पलंग|cot|khaat)\s*(?:no\.?|number|nambar|नंबर|नम्बर|#)?\s*(\d{1,3})(?!\d)/i
+const BED_REVERSE_RE = /(?:^|[\s,.])(\d{1,3})\s*(?:number|नंबर)?\s*(?:bed|बेड)(?=$|[\s,.:;!?])/i
+
+const ORDINALS: Record<string, number> = {
+  first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10,
+  pehla: 1, pahla: 1, pehle: 1, doosra: 2, dusra: 2, doosre: 2, teesra: 3, tisra: 3, teesre: 3, chautha: 4, chauthe: 4,
+}
+const ORDINAL_RE = new RegExp(`(?:^|\\s)(${Object.keys(ORDINALS).join('|')})\\s+(?:number\\s+)?(?:bed|बेड)(?=$|[\\s,.:;!?])`, 'i')
 
 export function extractBed(text: string): number | null {
   const m = text.match(BED_RE) ?? text.match(BED_REVERSE_RE)
-  return m ? Number(m[1]) : null
+  if (m) return Number(m[1])
+  const o = text.match(ORDINAL_RE)
+  return o ? ORDINALS[o[1].toLowerCase()] : null
 }
 
 function removeBed(text: string): string {
-  return text.replace(BED_RE, ' ').replace(BED_REVERSE_RE, ' ')
+  return text.replace(BED_RE, ' ').replace(BED_REVERSE_RE, ' ').replace(ORDINAL_RE, ' ')
+}
+
+/** Speech recognisers often split "one forty" into "1 40". Rejoin, but only right after a vital-sign word. */
+function joinSplitHundreds(text: string): string {
+  return text.replace(
+    /((?:fhr|heart rate|heartbeat|dhadkan|धड़कन|pulse|nadi|bp|blood pressure|बीपी)\s*(?:is|hai|:)?\s*)([12])\s+(\d{2})(?!\d)/gi,
+    '$1$2$3',
+  )
 }
 
 const NUM = '(\\d+(?:\\.\\d+)?)'
@@ -105,7 +121,7 @@ const TEMP_WORDS = 'temp\\w*|bukhar|bukhaar|बुखार|tapman|tapmaan|त�
 
 /** Extract reading fields from a transcript using plain patterns. */
 export function extractRules(transcript: string): Extraction {
-  const normalised = applySelfCorrections(normalizeNumbers(transcript))
+  const normalised = joinSplitHundreds(applySelfCorrections(normalizeNumbers(transcript)))
   const bed = extractBed(normalised)
   let t = ` ${removeBed(normalised)} `
   const low: FieldKey[] = []
