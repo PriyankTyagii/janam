@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "e2e": "node scripts/e2e.mjs",
-    "deploy": "bash scripts/deploy-pages.sh"
+    "deploy": "bash scripts/deploy-pages.sh",
+    "stress": "node scripts/stress.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
