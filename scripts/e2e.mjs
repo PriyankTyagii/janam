@@ -81,10 +81,15 @@ if ((await page.getByTestId('bed-card-1').getAttribute('data-status')) !== 'gree
 else ok('Bed 1 ends on track (green)')
 await page.waitForTimeout(1800)
 await page.screenshot({ path: `${SHOTS}/ward-final.png` })
-await page.getByLabel('Switch to day mode').click()
+// Night mode lives in Settings now (light is the default)
+await page.getByLabel('Settings').click()
+await page.getByTestId('night-mode').check()
+await page.keyboard.press('Escape')
 await page.waitForTimeout(300)
-await page.screenshot({ path: `${SHOTS}/ward-day.png` })
-await page.getByLabel('Switch to night mode').click()
+await page.screenshot({ path: `${SHOTS}/ward-night.png` })
+await page.getByLabel('Settings').click()
+await page.getByTestId('night-mode').uncheck()
+await page.keyboard.press('Escape')
 
 // Desktop screenshot for the README
 await page.setViewportSize({ width: 1280, height: 860 })
