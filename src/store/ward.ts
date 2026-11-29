@@ -1,6 +1,10 @@
+import { evaluateAlerts } from '../lib/alerts'
 import { clock } from '../lib/clock'
 import type { Alert, AlertEvent, Delivery, FieldKey, Patient, Reading, ReadingFields, WardState } from '../types'
+import { settings } from './settings'
 import { createStore, loadJSON, useStore } from './store'
+
+const onDuty = () => settings.get().nurseName.trim() || undefined
 
 const KEYS = { live: 'janam:ward', demo: 'janam:demo' } as const
 let mode: keyof typeof KEYS = 'live'
@@ -67,7 +71,7 @@ export function admit(bed: number, fields: Partial<ReadingFields>, transcript?: 
   }
   const hasFields = Object.values(fields).some((v) => v !== null && v !== undefined)
   if (hasFields) {
-    p.readings.push({ ...EMPTY_FIELDS, ...fields, id: uid(), time: at, lowConfidence: [], transcript })
+    p.readings.push({ ...EMPTY_FIELDS, ...fields, id: uid(), time: at, lowConfidence: [], transcript, by: onDuty() })
   }
   ward.set((s) => ({
     ...s,
@@ -84,7 +88,7 @@ export function addReading(
   transcript?: string,
   at = clock.now(),
 ): Reading {
-  const r: Reading = { ...EMPTY_FIELDS, ...fields, id: uid(), time: at, lowConfidence, transcript }
+  const r: Reading = { ...EMPTY_FIELDS, ...fields, id: uid(), time: at, lowConfidence, transcript, by: onDuty() }
   ward.set((s) => ({
     ...s,
     patients: s.patients.map((p) => (p.id === patientId ? { ...p, readings: [...p.readings, r] } : p)),
@@ -114,7 +118,14 @@ export function undoLast(): number | null {
   } else {
     patients = patients.map((x) => (x.id === last.patientId ? { ...x, status: 'active' as const, delivery: undefined } : x))
   }
-  ward.set({ ...s, patients, undo: s.undo.slice(0, -1) })
+  // Alerts the undone entry raised are retracted, not deleted: the audit trail keeps them.
+  const after = patients.find((x) => x.id === last.patientId)
+  const stillTrue = new Set(after && after.status === 'active' ? evaluateAlerts(after).map((a) => a.key) : [])
+  const alerts = (s.alerts ?? []).map((a) =>
+    a.patientId === last.patientId && !a.ackAt && !a.retractedAt && !stillTrue.has(a.key) ? { ...a, retractedAt: clock.now() } : a,
+  )
+  patients = patients.map((x) => (x.id === last.patientId ? { ...x, announced: x.announced.filter((k) => stillTrue.has(k) || !alerts.some((a) => a.key === k && a.retractedAt)) } : x))
+  ward.set({ ...s, patients, alerts, undo: s.undo.slice(0, -1) })
   return p?.bed ?? null
 }
 
@@ -144,14 +155,15 @@ export function raiseAlerts(p: Patient, alerts: Alert[], at = clock.now()) {
 /** Alerts still waiting for someone to acknowledge them (only for women still in labour). */
 export function openAlerts(s = ward.get()): AlertEvent[] {
   const active = new Set(s.patients.filter((p) => p.status === 'active').map((p) => p.id))
-  return (s.alerts ?? []).filter((a) => !a.ackAt && active.has(a.patientId))
+  return (s.alerts ?? []).filter((a) => !a.ackAt && !a.retractedAt && active.has(a.patientId))
 }
 
 /** Acknowledge every open alert for a bed. Returns how many were closed. */
 export function acknowledgeBed(bed: number, at = clock.now()): number {
   const ids = new Set(openAlerts().filter((a) => a.bed === bed).map((a) => a.id))
   if (!ids.size) return 0
-  ward.set((s) => ({ ...s, alerts: s.alerts.map((a) => (ids.has(a.id) ? { ...a, ackAt: at } : a)) }))
+  const by = onDuty()
+  ward.set((s) => ({ ...s, alerts: s.alerts.map((a) => (ids.has(a.id) ? { ...a, ackAt: at, ackBy: by } : a)) }))
   return ids.size
 }
 
