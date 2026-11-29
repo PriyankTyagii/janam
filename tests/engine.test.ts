@@ -68,3 +68,32 @@ describe('follow-up questions', () => {
     expect(r.say).not.toMatch(/also due/)
   })
 })
+
+describe('alert acknowledgement', () => {
+  it('logs alerts and closes them with "dekh liya"', async () => {
+    const { openAlerts } = await import('../src/store/ward')
+    await handle('new patient bed 2 five centimetre')
+    await handle('skip')
+    await handle('bed 2 dhadkan 172')
+    expect(openAlerts().map((a) => a.code)).toContain('fhr_high')
+    const r = await handle('bed 2 dekh liya')
+    expect(r.say).toMatch(/Bed 2 alert acknowledged/)
+    expect(r.acknowledgedBed).toBe(2)
+    expect(openAlerts()).toHaveLength(0)
+    expect(ward.get().alerts[0].ackAt).toBeTypeOf('number')
+  })
+
+  it('assumes the only bed with an open alert', async () => {
+    await handle('new patient bed 1 four centimetre')
+    await handle('new patient bed 2 five centimetre')
+    await handle('skip')
+    await handle('bed 2 meconium liquor')
+    const r = await handle('acknowledged')
+    expect(r.acknowledgedBed).toBe(2)
+  })
+
+  it('says so when there is nothing to acknowledge', async () => {
+    const r = await handle('dekh liya')
+    expect(r.say).toMatch(/No open alert/)
+  })
+})
