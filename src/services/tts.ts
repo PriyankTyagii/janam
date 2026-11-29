@@ -4,6 +4,7 @@
  */
 import { bcp47 } from '../config/languages'
 import type { LangCode } from '../types'
+import { clipKey, type Voice } from '../lib/hash'
 import { sarvamKey } from './keys'
 
 let current: HTMLAudioElement | null = null
@@ -91,9 +92,66 @@ function speakBrowser(text: string, lang: LangCode): Promise<void> {
   })
 }
 
-export async function speak(text: string, lang: LangCode): Promise<void> {
+/*
+ * Pre-recorded clips (public/demo-audio), made once with Sarvam Bulbul by
+ * scripts/make-demo-audio.mjs. They give the demo a natural voice with no API key.
+ */
+let manifest: Record<string, string> | null = null
+let manifestLoad: Promise<void> | null = null
+
+function loadManifest(): Promise<void> {
+  manifestLoad ??= fetch('./demo-audio/manifest.json')
+    .then((r) => (r.ok ? r.json() : {}))
+    .then((m) => void (manifest = m as Record<string, string>))
+    .catch(() => void (manifest = {}))
+  return manifestLoad
+}
+
+/** For the clip generator: every line spoken, by whom, in which language. */
+const collect = typeof location !== 'undefined' && new URLSearchParams(location.search).has('collect')
+function record(voice: Voice, lang: string, text: string) {
+  if (!collect) return
+  const w = window as unknown as { __janamSpoken?: { voice: Voice; lang: string; text: string }[] }
+  ;(w.__janamSpoken ??= []).push({ voice, lang, text })
+}
+
+function playUrl(url: string, text: string): Promise<boolean> {
+  const audio = new Audio(url)
+  current = audio
+  return new Promise((resolve) => {
+    let settled = false
+    const done = (ok: boolean) => {
+      if (!settled) {
+        settled = true
+        resolve(ok)
+      }
+    }
+    audio.onended = () => done(true)
+    audio.onerror = () => done(false)
+    audio.play().catch(() => done(false))
+    setTimeout(() => done(true), estimateMs(text) + 6000)
+  })
+}
+
+async function playClip(voice: Voice, lang: string, text: string): Promise<boolean> {
+  await loadManifest()
+  const file = manifest?.[clipKey(voice, lang, text)]
+  return file ? playUrl(`./demo-audio/${file}`, text) : false
+}
+
+/** The nurse's line in the demo, in a second human voice (silent if there is no clip). */
+export async function speakNurse(text: string): Promise<void> {
+  record('nurse', 'hi', text)
   if (!text || muted) return
   stopSpeaking()
+  await playClip('nurse', 'hi', text)
+}
+
+export async function speak(text: string, lang: LangCode): Promise<void> {
+  record('janam', lang, text)
+  if (!text || muted) return
+  stopSpeaking()
+  if (await playClip('janam', lang, text)) return
   const key = sarvamKey()
   if (key && (await speakSarvam(text, lang, key))) return
   await speakBrowser(text, lang)
