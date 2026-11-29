@@ -33,7 +33,7 @@ export async function respond(reply: Reply) {
     replyKind: reply.kind,
     phase: 'speaking',
     lastUpdated: reply.patientId ?? ui.get().lastUpdated,
-    ...(reply.referralFor ? { referralFor: reply.referralFor } : {}),
+    ...(reply.referralFor ? { referralFor: reply.referralFor } : reply.undone ? { referralFor: null } : {}),
     ...(reply.navigate === '#/handover' ? { handover: reply.say } : {}),
   })
   if (reply.navigate) navigate(reply.navigate)

@@ -38,6 +38,8 @@ export interface Reply {
   alerts?: Alert[]
   /** Bed whose alerts were just acknowledged (so the doctor can be told). */
   acknowledgedBed?: number
+  /** An entry was undone: close any referral it opened. */
+  undone?: boolean
 }
 
 type Pending =
@@ -283,7 +285,7 @@ export async function handle(raw: string, opts: HandleOptions = {}): Promise<Rep
 
     case 'undo': {
       const bed = undoLast()
-      return bed === null ? { say: say('nothingToUndo'), kind: 'info' } : { say: say('undone', { b: bed }), kind: 'ok' }
+      return bed === null ? { say: say('nothingToUndo'), kind: 'info' } : { say: say('undone', { b: bed }), kind: 'ok', undone: true }
     }
 
     case 'report': {
