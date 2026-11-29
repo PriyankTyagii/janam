@@ -27,6 +27,12 @@ export const clock = {
     virt = { ...virt, realStart: Date.now(), virtStart: frozenAt }
     frozenAt = null
   },
+  /** Demo only: set the virtual time exactly, so every replay says the same thing. */
+  jumpTo(t: number) {
+    if (!virt) return
+    virt = { ...virt, realStart: Date.now(), virtStart: t }
+    if (frozenAt !== null) frozenAt = t
+  },
   stopVirtual() {
     virt = null
     frozenAt = null
