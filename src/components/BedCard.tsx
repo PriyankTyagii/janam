@@ -50,7 +50,7 @@ export function BedCard({ p, now, highlight }: { p: Patient; now: number; highli
 
       <div className="mt-3 flex items-center justify-between gap-4">
         <div>
-          <div className="text-[13px] font-medium text-ink-2">Cervix</div>
+          <div className="text-[13px] font-medium text-ink-2">Cervix open</div>
           <div className={`num text-[3.6rem] font-semibold leading-none ${isLow(p, 'cervical_dilation_cm') ? 'low-conf' : ''}`}>
             {v.cervical_dilation_cm != null ? fmtNum(v.cervical_dilation_cm) : '–'}
             <span className="ml-1 text-xl font-medium text-ink-2">cm</span>
