@@ -10,6 +10,7 @@ import { AlertsView } from './views/AlertsView'
 import { BedView } from './views/BedView'
 import { HandoverView } from './views/HandoverView'
 import { PrintView } from './views/PrintView'
+import { ReportView } from './views/ReportView'
 import { WardView } from './views/WardView'
 
 // ?mute=1 silences speech (used by automated browser tests).
@@ -40,6 +41,7 @@ export default function App() {
         {route.name === 'bed' && <BedView id={route.id} />}
         {route.name === 'handover' && <HandoverView />}
         {route.name === 'alerts' && <AlertsView />}
+        {route.name === 'report' && <ReportView />}
         {route.name === 'print' && <PrintView id={route.id} />}
       </main>
       <VoiceDock />

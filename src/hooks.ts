@@ -17,6 +17,7 @@ export type Route =
   | { name: 'bed'; id: string }
   | { name: 'handover' }
   | { name: 'alerts' }
+  | { name: 'report' }
   | { name: 'print'; id: string }
 
 function parse(hash: string): Route {
@@ -24,6 +25,7 @@ function parse(hash: string): Route {
   if (m) return { name: m[1] as 'bed' | 'print', id: m[2] }
   if (hash.startsWith('#/handover')) return { name: 'handover' }
   if (hash.startsWith('#/alerts')) return { name: 'alerts' }
+  if (hash.startsWith('#/report')) return { name: 'report' }
   return { name: 'ward' }
 }
 

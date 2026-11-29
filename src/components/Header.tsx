@@ -27,7 +27,7 @@ function Tabs({ route, className = '' }: { route: Route; className?: string }) {
     <a
       href={href}
       aria-current={active ? 'page' : undefined}
-      className={`flex min-h-10 flex-1 items-center justify-center rounded-[11px] px-4 text-[15px] font-semibold transition-colors ${
+      className={`flex min-h-10 flex-1 items-center justify-center rounded-[11px] px-2 text-[15px] font-semibold transition-colors ${
         active ? 'bg-paper text-ink shadow-sm' : 'text-ink-2 hover:text-ink'
       }`}
     >
@@ -44,6 +44,7 @@ function Tabs({ route, className = '' }: { route: Route; className?: string }) {
       {tab('Ward', '#/', route.name === 'ward' || route.name === 'bed' || route.name === 'print')}
       {tab('Alerts', '#/alerts', route.name === 'alerts', open.length)}
       {tab('Handover', '#/handover', route.name === 'handover')}
+      {tab('Report', '#/report', route.name === 'report')}
     </nav>
   )
 }
@@ -59,7 +60,7 @@ export function Header({ route, onSettings }: { route: Route; onSettings: () => 
           <Logo />
           <span className="text-[1.35rem] font-bold tracking-tight">Janam</span>
         </a>
-        <Tabs route={route} className="ml-4 hidden w-[22rem] sm:flex" />
+        <Tabs route={route} className="ml-4 hidden w-[28rem] md:flex" />
         <div className="ml-auto flex items-center gap-2">
           <label className="sr-only" htmlFor="lang">Reply language</label>
           <select
@@ -77,7 +78,7 @@ export function Header({ route, onSettings }: { route: Route; onSettings: () => 
           </button>
         </div>
       </div>
-      <div className="mx-auto max-w-5xl px-4 pb-3 sm:hidden">
+      <div className="mx-auto max-w-5xl px-4 pb-3 md:hidden">
         <Tabs route={route} />
       </div>
       {inDemo && (
