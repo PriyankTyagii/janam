@@ -2,7 +2,10 @@
 
 **A hands-free partograph for Indian labour rooms. The nurse speaks; Janam charts it, confirms it aloud and raises the alarm.**
 
-Live demo: **https://priyanktyagii.github.io/janam/** (press **Run demo**: no microphone or API keys needed)
+Live: **https://priyanktyagii.github.io/janam/**. Press **Try the demo shift** on the landing page: no account, microphone or API keys needed.
+Straight to the app as a guest: **https://priyanktyagii.github.io/janam/?guest=1**
+
+![Landing page](docs/landing.png)
 
 ![Demo mode: a sample labour replayed at 1 hour = 10 seconds, ending in an action-line alert and a referral](docs/demo.gif)
 
@@ -90,11 +93,19 @@ npx vite preview --port 4173 & npm run e2e   # Playwright: Demo mode, voice flow
 npm run stress                                # 200-bed ward: render time, freezes, filters, voice
 node scripts/multidevice.mjs                  # two phones and a station board on one ward code
 E2E_NTFY=1 npm run e2e                        # also checks a real push reaches the doctor's topic
+node scripts/auth.mjs                         # landing page and real Firebase sign-up, sign-in, sign-out
 ```
+
+## Accounts
+
+Sign in with email and password or Google (Firebase Authentication). The account name is stamped on every entry as the nurse on duty. Guests can try everything with demo data. Firebase Analytics is deliberately not loaded: no tracking in a clinical tool.
+
+To use your own Firebase project, replace the web config in [`src/services/auth.ts`](src/services/auth.ts) (it is public by design), enable **Email/Password** and **Google** under Authentication → Sign-in method, and add your site's domain under Authentication → Settings → Authorized domains.
 
 ## Tech stack
 
 - Vite, React 19, TypeScript, Tailwind CSS v4
+- Firebase Authentication (email/password and Google)
 - Recharts for the partograph and vitals charts
 - `localStorage` for ward data (Demo mode uses separate storage and never touches the real ward)
 - Sarvam AI: saaras:v3 speech-to-text and Bulbul v3 text-to-speech
