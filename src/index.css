@@ -1,111 +1,143 @@
-:root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+@import 'tailwindcss';
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+@custom-variant dark (&:where(.dark, .dark *));
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+/* Day chart: cool mint paper. Night ward: deep teal ink. Status colours are reserved for clinical state. */
+:root,
+.light-sheet {
+  --bg: #f2f6f4;
+  --paper: #ffffff;
+  --raised: #e8f0ec;
+  --ink: #10302d;
+  --ink-2: #4a6461;
+  --line: #cfdfd9;
+  --grid: #e4eeea;
+  --data: #2f6fdb;
+  --ok: #1d8553;
+  --ok-tint: #e2f3ea;
+  --watch: #a86f00;
+  --watch-line: #d99a1e;
+  --watch-tint: #fff3d6;
+  --crit: #c4232a;
+  --crit-tint: #fde8e9;
+  --focus: #2f6fdb;
+  color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+.dark {
+  --bg: #0e1d20;
+  --paper: #14272b;
+  --raised: #1a3035;
+  --ink: #e8f1ee;
+  --ink-2: #9db3af;
+  --line: #2a4648;
+  --grid: #1b3337;
+  --data: #86b4ff;
+  --ok: #46c487;
+  --ok-tint: #11302a;
+  --watch: #f2b844;
+  --watch-line: #f2b844;
+  --watch-tint: #33290f;
+  --crit: #ff6166;
+  --crit-tint: #3b1a1f;
+  --focus: #86b4ff;
+  color-scheme: dark;
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
+@theme inline {
+  --font-sans: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, -apple-system, 'Noto Sans', sans-serif;
+  --color-bg: var(--bg);
+  --color-paper: var(--paper);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-line: var(--line);
+  --color-grid: var(--grid);
+  --color-data: var(--data);
+  --color-ok: var(--ok);
+  --color-ok-tint: var(--ok-tint);
+  --color-watch: var(--watch);
+  --color-watch-tint: var(--watch-tint);
+  --color-crit: var(--crit);
+  --color-crit-tint: var(--crit-tint);
+}
+
+html {
+  font-size: 18px;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-feature-settings: 'tnum' 1;
+  -webkit-font-smoothing: antialiased;
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 6px;
 }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
+/* Partograph graph paper */
+.graph-paper {
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 18px 18px;
+  background-position: -1px -1px;
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+.num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
 }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+.low-conf {
+  color: var(--watch);
+  text-decoration: underline dotted 2px;
+  text-underline-offset: 4px;
+}
+
+/* Listening pulse: the only ambient motion in the app */
+@keyframes ring {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--data) 55%, transparent); }
+  100% { box-shadow: 0 0 0 22px transparent; }
+}
+.listening-ring {
+  animation: ring 1.2s ease-out infinite;
+}
+@keyframes bars {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+.speak-bar {
+  animation: bars 0.9s ease-in-out infinite;
+  transform-origin: center;
+}
+@keyframes flash {
+  0% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--data) 60%, transparent); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.just-updated {
+  animation: flash 1.6s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .listening-ring, .speak-bar, .just-updated { animation: none; }
+}
+
+/* Recharts tweaks */
+.recharts-cartesian-axis-tick-value { fill: var(--ink-2); font-size: 13px; }
+.recharts-tooltip-wrapper { outline: none; }
+
+@media print {
+  html { font-size: 12px; }
+  body { background: #fff; }
+  .no-print { display: none !important; }
+  .print-sheet { color: #000; }
+  @page { size: A4 landscape; margin: 12mm; }
 }
