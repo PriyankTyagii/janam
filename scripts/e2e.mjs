@@ -19,7 +19,8 @@ const browser = await chromium.launch()
 const page = await browser.newPage({ viewport: { width: 430, height: 932 }, deviceScaleFactor: 2 })
 const errors = []
 page.on('pageerror', (e) => errors.push(e.message))
-page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+// An outside API rate-limiting us (429) is handled by the app's fallback; it is not an app error.
+page.on('console', (m) => m.type() === 'error' && !/status of 429/.test(m.text()) && errors.push(m.text()))
 
 await page.goto(`${BASE}?mute=1&guest=1#/`)
 await page.evaluate(() => localStorage.clear())
