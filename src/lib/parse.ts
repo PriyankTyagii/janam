@@ -35,6 +35,7 @@ export function applySelfCorrections(text: string): string {
 }
 
 export type Intent =
+  | 'ack'
   | 'yes'
   | 'no'
   | 'undo'
@@ -46,6 +47,7 @@ export type Intent =
 
 const YES = new RegExp(`${B}(?:haan|haa|han|ha|hanji|haanji|yes|yeah|yep|ho|hoy|aamaa|aama|amam|avunu|haudu|houdu|howdu|ji|sahi|correct|right|theek|ok|okay|हाँ|हां|हा|हो|जी|सही|ಹೌದು|ஆமா|ஆம்|అవును|হ্যাঁ|হ্যা)${E}`, 'i')
 const NO = new RegExp(`${B}(?:${NO_WORDS})${E}`, 'i')
+const ACK = new RegExp(`${B}(?:dekh liya|dekh li|dekha hai|dekh lia|acknowledge\\w*|acknowledged|ack|noted|seen it|got it|attending|aa rahi hu|aa rahi hoon|देख लिया|देख ली|पाहिला|ನೋಡಿದೆ|பார்த்தேன்|చూశాను|দেখেছি)${E}`, 'i')
 const UNDO = new RegExp(`${B}(?:undo|galat|galath|ghalat|गलत|चूक|chuk|wrong entry|delete last|remove last|cancel last|hatao|हटाओ|mita do|tappu|ತಪ್ಪು|தவறு|తప్పు|ভুল)`, 'i')
 const HANDOVER = new RegExp(`${B}(?:handover|hand over|hand-over|हैंडओवर|summary|सारांश)`, 'i')
 const NEW_PATIENT = new RegExp(`${B}(?:new patient|new admission|naya patient|nayi patient|nai patient|naye patient|new pt|admit|admission|न्यू पेशेंट|नया पेशेंट|नई पेशेंट|नया मरीज|bharti|bharati|भर्ती|दाखल|ನ್ಯೂ ಪೇಷೆಂಟ್|நியூ பேஷண்ட்|న్యూ పేషెంట్|নিউ পেশেন্ট)`, 'i')
@@ -59,6 +61,7 @@ export function detectIntent(text: string, pendingConfirm = false): Intent {
     if (YES.test(t)) return 'yes'
     if (NO.test(t) && !/\d/.test(t)) return 'no'
   }
+  if (ACK.test(t)) return 'ack'
   if (UNDO.test(t)) return 'undo'
   if (HANDOVER.test(t)) return 'handover'
   if (NEW_PATIENT.test(t)) return 'new_patient'
