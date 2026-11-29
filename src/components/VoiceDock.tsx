@@ -72,7 +72,12 @@ export function VoiceDock() {
               {ui.reply}
             </p>
           ) : (
-            !ui.heard && <p className="text-[15px] text-ink">Try “Bed 2, chhe centimetre, dhadkan 140”.</p>
+            !ui.heard && (
+              <p className="text-[15px] text-ink">
+                Try “Bed 2, chhe centimetre, dhadkan 140”
+                <span className="block text-[13px] text-ink-2">Bed 2: cervix open 6 cm, baby’s heart rate 140</span>
+              </p>
+            )
           )}
           {ui.micError && <p className="text-[14px] font-semibold text-watch">{ui.micError}</p>}
         </div>
