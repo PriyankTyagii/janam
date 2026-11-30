@@ -73,7 +73,7 @@ export function detectIntent(text: string, pendingConfirm = false): Intent {
   return 'reading'
 }
 
-const BED_RE = /(?:^|[\s,.])(?:bed|bedd|beds|bead|बेड|बेड़|ಬೆಡ್|பெட்|బెడ్|বেড|palang|पलंग|cot|khaat)\s*(?:no\.?|number|nambar|नंबर|नम्बर|#)?\s*(\d{1,3})(?!\d)/i
+const BED_RE = /(?:^|[\s,.،])(?:bed|bedd|beds|bead|बेड|बेड़|ಬೆಡ್|பெட்|బెడ్|বেড|બેડ|ബെഡ്|ਬੈੱਡ|ਬੈਡ|ବେଡ୍|ବେଡ|بیڈ|بيڊ|ᱵᱮᱰ|palang|पलंग|cot|khaat)\s*(?:no\.?|number|nambar|नंबर|नम्बर|#)?\s*(\d{1,3})(?!\d)/i
 const BED_REVERSE_RE = /(?:^|[\s,.])(\d{1,3})\s*(?:number|नंबर)?\s*(?:bed|बेड)(?=$|[\s,.:;!?])/i
 
 const ORDINALS: Record<string, number> = {
