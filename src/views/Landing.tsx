@@ -125,25 +125,28 @@ export function Landing() {
 
       <main id="main">
         <section className="relative -mt-16 overflow-hidden pt-16" aria-labelledby="hero-title">
-          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_55%_at_80%_35%,#ece9ff_0%,transparent_70%),radial-gradient(40%_40%_at_10%_90%,#fdeef6_0%,transparent_70%)]" />
-          <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 pt-10 pb-16 lg:grid-cols-[1.25fr_1fr] lg:gap-12 lg:pt-16 lg:pb-24">
-            <div className="hero-enter">
-              <h1 id="hero-title" className="text-[clamp(2.8rem,4.3vw,3.75rem)] font-bold leading-[1.04] tracking-[-0.03em] text-brand lg:whitespace-nowrap">
-                Speak. Chart.{' '}
-                <span className="bg-gradient-to-r from-[#8b5cf6] to-[#ec4899] bg-clip-text text-transparent">Care.</span>
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_55%_at_80%_35%,#ece9ff_0%,transparent_70%),radial-gradient(40%_40%_at_10%_90%,#fdeef6_0%,transparent_70%)] [mask-image:linear-gradient(to_bottom,#000_65%,transparent)]" />
+          <div className="relative mx-auto grid max-w-6xl items-center gap-x-12 gap-y-8 px-5 pt-10 pb-16 lg:grid-cols-2 xl:grid-cols-[1.1fr_1fr] lg:pt-16 lg:pb-24">
+            <div className="hero-enter lg:col-span-2">
+              <h1 id="hero-title" className="text-[clamp(2.3rem,4.6vw,4.1rem)] font-bold leading-[1.06] tracking-[-0.03em] text-brand">
+                <span className="block lg:whitespace-nowrap">Every labour charted by voice.</span>
+                <span className="block bg-gradient-to-r from-[#8b5cf6] to-[#ec4899] bg-clip-text pb-1 text-transparent lg:whitespace-nowrap">Every danger caught in time.</span>
               </h1>
-              <p className="mt-5 max-w-[33rem] text-[1.2rem] leading-relaxed text-ink-2">
+            </div>
+            <div className="hero-enter">
+              
+              <p className="max-w-[33rem] text-[1.2rem] leading-relaxed text-ink-2">
                 The hands-free voice assistant for nurses in India’s labour rooms. Say each reading in your own language; Janam charts the partograph, catches danger early and alerts the doctor.
               </p>
-              <ul className="mt-8 grid max-w-[38rem] gap-3 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-line lg:grid-cols-[auto_auto_auto] lg:justify-start">
+              <ul className="mt-8 grid max-w-[38rem] gap-3 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-line lg:grid-cols-1 lg:gap-3 lg:divide-x-0 xl:grid-cols-[auto_auto_auto] xl:justify-start xl:gap-0 xl:divide-x">
                 {[
                   ['Voice charting', 'in 22 languages', <svg key="m" viewBox="0 0 24 24" className="size-6"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor" /><path d="M5 11.5a7 7 0 0014 0M12 18.5V22" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" /></svg>],
                   ['Early warnings', 'to the doctor', <svg key="s" viewBox="0 0 24 24" className="size-6"><path d="M12 2.5l8 3v6c0 4.8-3.3 8.6-8 10-4.7-1.4-8-5.2-8-10v-6z" fill="currentColor" /><path d="M12 8v7M8.5 11.5h7" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" /></svg>],
                   ['Safer births', 'mother and baby', <svg key="h" viewBox="0 0 24 24" className="size-6"><path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0112 7.4 4.3 4.3 0 0119.5 10c0 5.6-7.5 10-7.5 10z" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" /></svg>],
                 ].map(([a, b, icon], i) => (
-                  <li key={String(a)} className={`flex items-center gap-3 ${i ? 'sm:pl-4' : ''} sm:pr-4`}>
+                  <li key={String(a)} className={`flex items-center gap-3 ${i ? 'sm:pl-4 lg:pl-0 xl:pl-4' : ''} sm:pr-4 lg:pr-0 xl:pr-4`}>
                     <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand-tint text-[#5b4bdb] sm:size-12">{icon}</span>
-                    <span className="text-[15px] leading-tight text-ink lg:whitespace-nowrap"><span className="block font-semibold">{a}</span><span className="block text-ink-2">{b}</span></span>
+                    <span className="text-[15px] leading-tight text-ink xl:whitespace-nowrap"><span className="block font-semibold">{a}</span><span className="block text-ink-2">{b}</span></span>
                   </li>
                 ))}
               </ul>
@@ -158,7 +161,7 @@ export function Landing() {
             </div>
 
             <figure className="hero-enter relative mx-auto w-full max-w-[600px]" style={{ animationDelay: '120ms' }}>
-              <div className="relative aspect-[912/851] overflow-hidden rounded-[36px] shadow-[0_30px_80px_-30px_rgba(36,31,107,0.45)] ring-1 ring-white">
+              <div className="relative aspect-[912/851]">
                 <img
                   src="./brand/hero-nurse.jpg"
                   alt="A nurse in a labour room speaking a reading aloud while a mother rests in bed behind her"
@@ -166,18 +169,27 @@ export function Landing() {
                   height={851}
                   className="absolute inset-0 size-full object-cover"
                   fetchPriority="high"
+                  style={{
+                    // Fade every edge into the page so the photo has no frame.
+                    maskImage:
+                      'linear-gradient(to right, transparent 0%, #000 16%, #000 88%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 9%, #000 78%, transparent 100%)',
+                    maskComposite: 'intersect',
+                    WebkitMaskImage:
+                      'linear-gradient(to right, transparent 0%, #000 16%, #000 88%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 9%, #000 78%, transparent 100%)',
+                    WebkitMaskComposite: 'source-in',
+                  }}
                 />
                 {/* Live cards over the photo: what the nurse said, and what Janam did about it. */}
-                <div className="absolute top-[2.5%] left-[31%] flex h-[17.5%] w-[38%] items-center gap-[4%] rounded-[clamp(12px,1.6vw,20px)] border border-white bg-white px-[4.5%] shadow-[0_12px_32px_-12px_rgba(36,31,107,0.35)]">
+                <div className="absolute top-[2.5%] left-[31%] flex h-[17.5%] w-[38%] items-center gap-[4%] rounded-[clamp(14px,1.8vw,24px)] bg-white px-[4.5%] shadow-[0_18px_40px_-18px_rgba(36,31,107,0.45),0_0_0_1px_rgba(36,31,107,0.06)]">
                   <span className="grid aspect-square w-[22%] shrink-0 place-items-center rounded-full bg-brand-tint text-[#5b4bdb]" aria-hidden>
                     <svg viewBox="0 0 24 24" className="w-[60%]"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
                   </span>
                   <span className="text-[clamp(11px,1.05vw,15px)] font-semibold leading-snug text-ink">“Bed 2, dhadkan 150”</span>
                 </div>
-                <div className="absolute top-[4.5%] left-[69.5%] flex h-[26%] w-[29.5%] flex-col items-center justify-center gap-[6%] rounded-[clamp(12px,1.6vw,22px)] border border-crit/20 bg-crit-tint px-[4%] text-center shadow-[0_14px_36px_-14px_rgba(196,42,31,0.45)]">
+                <div className="absolute top-[4.5%] left-[69.5%] flex h-[26%] w-[29.5%] flex-col items-center justify-center gap-[6%] rounded-[clamp(14px,1.8vw,24px)] bg-[#fff4f2] px-[4%] text-center shadow-[0_18px_40px_-18px_rgba(196,42,31,0.5),0_0_0_1px_rgba(196,42,31,0.12)]">
                   <svg viewBox="0 0 24 24" className="w-[26%] text-crit" aria-hidden><path d="M12 3L22 20H2z" fill="currentColor" /><path d="M12 9.5v5" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" /><circle cx="12" cy="17.2" r="1.3" fill="#fff" /></svg>
                   <span className="text-[clamp(10px,1.25vw,16px)] font-bold leading-tight text-crit">Action line crossed</span>
-                  <span className="text-[clamp(9px,1vw,13px)] font-medium leading-tight text-ink-2">Bed 2. Doctor notified.</span>
+                  <span className="hidden text-[clamp(9px,1vw,13px)] font-medium leading-tight text-ink-2 min-[480px]:block lg:hidden xl:block">Bed 2. Doctor notified.</span>
                 </div>
               </div>
             </figure>
