@@ -125,28 +125,42 @@ export function Landing() {
 
       <main id="main">
         <section className="relative -mt-16 overflow-hidden pt-16" aria-labelledby="hero-title">
-          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_55%_at_80%_35%,#ece9ff_0%,transparent_70%),radial-gradient(40%_40%_at_10%_90%,#fdeef6_0%,transparent_70%)] [mask-image:linear-gradient(to_bottom,#000_65%,transparent)]" />
-          <div className="relative mx-auto grid max-w-6xl items-center gap-x-12 gap-y-8 px-5 pt-10 pb-16 lg:grid-cols-2 xl:grid-cols-[1.1fr_1fr] lg:pt-16 lg:pb-24">
-            <div className="hero-enter lg:col-span-2">
-              <h1 id="hero-title" className="text-[clamp(2.3rem,4.6vw,4.1rem)] font-bold leading-[1.06] tracking-[-0.03em] text-brand">
-                <span className="block lg:whitespace-nowrap">Every labour charted by voice.</span>
-                <span className="block bg-gradient-to-r from-[#8b5cf6] to-[#ec4899] bg-clip-text pb-1 text-transparent lg:whitespace-nowrap">Every danger caught in time.</span>
-              </h1>
-            </div>
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(55%_70%_at_85%_30%,#ebe7ff_0%,transparent_70%),radial-gradient(40%_40%_at_0%_100%,#f3efff_0%,transparent_70%)] [mask-image:linear-gradient(to_bottom,#000_70%,transparent)]" />
+          {/* The curved line with a heart, as in the brand artwork, kept below the content */}
+          <svg aria-hidden viewBox="0 0 900 120" className="pointer-events-none absolute bottom-0 left-0 hidden w-[60%] max-w-[860px] text-[#c9bcfb] lg:block" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M0 92 C 110 62, 200 112, 300 92 C 330 86, 350 82, 362 80" />
+            <path d="M380 98 C 362 84, 346 70, 346 56 C 346 44, 356 36, 366 36 C 373 36, 378 40, 380 46 C 382 40, 387 36, 394 36 C 404 36, 414 44, 414 56 C 414 70, 398 84, 380 98 Z" />
+            <path d="M398 80 C 470 72, 560 112, 680 96 S 830 64, 900 84" />
+          </svg>
+          <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 pt-10 pb-10 lg:grid-cols-[1.05fr_1fr] lg:gap-6 lg:pt-6 lg:pb-28">
             <div className="hero-enter">
-              
-              <p className="max-w-[33rem] text-[1.2rem] leading-relaxed text-ink-2">
-                The hands-free voice assistant for nurses in India’s labour rooms. Say each reading in your own language; Janam charts the partograph, catches danger early and alerts the doctor.
+              <h1 id="hero-title" className="text-[clamp(2.1rem,4.6vw,4rem)] font-bold leading-[1.08] tracking-[-0.03em] text-brand">
+                <span className="block xl:whitespace-nowrap">Listening to Labour.</span>
+                <span className="block xl:whitespace-nowrap">
+                  <span className="whitespace-nowrap">Looking Out</span> for{' '}
+                  <span className="relative inline-block">
+                    <span className="bg-gradient-to-r from-[#f0508a] to-[#e2338e] bg-clip-text text-transparent">Life.</span>
+                    <svg aria-hidden viewBox="0 0 160 24" className="absolute -bottom-[0.32em] left-[-6%] w-[112%] text-[#f0508a]" fill="none">
+                      <path d="M3 17 C 40 6, 95 4, 157 12" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+                    </svg>
+                  </span>
+                </span>
+              </h1>
+              <p className="mt-7 max-w-[28rem] text-[1.3rem] leading-snug text-ink-2">
+                A hands-free voice assistant for safer deliveries in India.
               </p>
-              <ul className="mt-8 grid max-w-[38rem] gap-3 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-line lg:grid-cols-1 lg:gap-3 lg:divide-x-0 xl:grid-cols-[auto_auto_auto] xl:justify-start xl:gap-0 xl:divide-x">
+              <ul className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-3">
                 {[
-                  ['Voice charting', 'in 22 languages', <svg key="m" viewBox="0 0 24 24" className="size-6"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor" /><path d="M5 11.5a7 7 0 0014 0M12 18.5V22" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" /></svg>],
-                  ['Early warnings', 'to the doctor', <svg key="s" viewBox="0 0 24 24" className="size-6"><path d="M12 2.5l8 3v6c0 4.8-3.3 8.6-8 10-4.7-1.4-8-5.2-8-10v-6z" fill="currentColor" /><path d="M12 8v7M8.5 11.5h7" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" /></svg>],
-                  ['Safer births', 'mother and baby', <svg key="h" viewBox="0 0 24 24" className="size-6"><path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0112 7.4 4.3 4.3 0 0119.5 10c0 5.6-7.5 10-7.5 10z" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" /></svg>],
-                ].map(([a, b, icon], i) => (
-                  <li key={String(a)} className={`flex items-center gap-3 ${i ? 'sm:pl-4 lg:pl-0 xl:pl-4' : ''} sm:pr-4 lg:pr-0 xl:pr-4`}>
-                    <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand-tint text-[#5b4bdb] sm:size-12">{icon}</span>
-                    <span className="text-[15px] leading-tight text-ink xl:whitespace-nowrap"><span className="block font-semibold">{a}</span><span className="block text-ink-2">{b}</span></span>
+                  ['Speak', '& Chart', <svg key="m" viewBox="0 0 24 24" className="size-6"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor" /><path d="M5 11.5a7 7 0 0014 0M12 18.5V22" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" /></svg>],
+                  ['Detect', 'Risks', <svg key="s" viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2.8l7.5 3v5.7c0 4.6-3.2 8.4-7.5 9.7-4.3-1.3-7.5-5.1-7.5-9.7V5.8z" /><path d="M8.8 12l2.2 2.2 4.2-4.4" /></svg>],
+                  ['Protect', 'Mother & Baby', <svg key="h" viewBox="0 0 24 24" className="size-6"><path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0112 7.4 4.3 4.3 0 0119.5 10c0 5.6-7.5 10-7.5 10z" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" /></svg>],
+                ].map(([a, b, icon], k) => (
+                  <li key={String(a)} className="flex items-center gap-3">
+                    {k > 0 && <span aria-hidden className="hidden h-9 w-px bg-line sm:block" />}
+                    <span className="flex items-center gap-3 rounded-full bg-brand-tint py-1.5 pr-5 pl-1.5">
+                      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-paper text-[#5b4bdb] shadow-[0_2px_8px_-4px_rgba(36,31,107,0.4)]">{icon}</span>
+                      <span className="text-[15px] font-medium leading-tight text-ink">{a}<br />{b}</span>
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -157,60 +171,48 @@ export function Landing() {
                 </button>
                 <button type="button" className="btn btn-secondary !min-h-13 !rounded-full !px-7 !text-[17px]" onClick={() => setAuth('signin')} data-testid="hero-signin">Sign in to your ward</button>
               </div>
-              <p className="mt-4 text-[14px] text-ink-2">Built for PHC, CHC and district hospital labour rooms. The demo needs no account.</p>
+              <p className="mt-4 text-[14px] text-ink-2">For nurses in PHC, CHC and district hospital labour rooms, in all 22 Indian languages.</p>
             </div>
 
-            <figure className="hero-enter relative mx-auto w-full max-w-[600px]" style={{ animationDelay: '120ms' }}>
-              <div className="relative aspect-[912/851]">
-                <img
-                  src="./brand/hero-nurse.jpg"
-                  alt="A nurse in a labour room speaking a reading aloud while a mother rests in bed behind her"
-                  width={912}
-                  height={851}
-                  className="absolute inset-0 size-full object-cover"
-                  fetchPriority="high"
-                  style={{
-                    // Fade every edge into the page so the photo has no frame.
-                    maskImage:
-                      'linear-gradient(to right, transparent 0%, #000 16%, #000 88%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 9%, #000 78%, transparent 100%)',
-                    maskComposite: 'intersect',
-                    WebkitMaskImage:
-                      'linear-gradient(to right, transparent 0%, #000 16%, #000 88%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 9%, #000 78%, transparent 100%)',
-                    WebkitMaskComposite: 'source-in',
-                  }}
-                />
-                {/* Live cards over the photo: what the nurse said, and what Janam did about it. */}
-                <div className="absolute top-[2.5%] left-[31%] flex h-[17.5%] w-[38%] items-center gap-[4%] rounded-[clamp(14px,1.8vw,24px)] bg-white px-[4.5%] shadow-[0_18px_40px_-18px_rgba(36,31,107,0.45),0_0_0_1px_rgba(36,31,107,0.06)]">
-                  <span className="grid aspect-square w-[22%] shrink-0 place-items-center rounded-full bg-brand-tint text-[#5b4bdb]" aria-hidden>
-                    <svg viewBox="0 0 24 24" className="w-[60%]"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
-                  </span>
-                  <span className="text-[clamp(11px,1.05vw,15px)] font-semibold leading-snug text-ink">“Bed 2, dhadkan 150”</span>
-                </div>
-                <div className="absolute top-[4.5%] left-[69.5%] flex h-[26%] w-[29.5%] flex-col items-center justify-center gap-[6%] rounded-[clamp(14px,1.8vw,24px)] bg-[#fff4f2] px-[4%] text-center shadow-[0_18px_40px_-18px_rgba(196,42,31,0.5),0_0_0_1px_rgba(196,42,31,0.12)]">
-                  <svg viewBox="0 0 24 24" className="w-[26%] text-crit" aria-hidden><path d="M12 3L22 20H2z" fill="currentColor" /><path d="M12 9.5v5" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" /><circle cx="12" cy="17.2" r="1.3" fill="#fff" /></svg>
-                  <span className="text-[clamp(10px,1.25vw,16px)] font-bold leading-tight text-crit">Action line crossed</span>
-                  <span className="hidden text-[clamp(9px,1vw,13px)] font-medium leading-tight text-ink-2 min-[480px]:block lg:hidden xl:block">Bed 2. Doctor notified.</span>
-                </div>
-              </div>
+            <figure className="hero-enter relative mx-auto w-full max-w-[620px] lg:max-w-none" style={{ animationDelay: '120ms' }}>
+              <img
+                src="./brand/hero-nurse.jpg"
+                alt="A nurse speaks a labour reading aloud; Janam hears “Contractions every 2 mins” and flags a potential risk while the mother rests in bed"
+                width={892}
+                height={941}
+                fetchPriority="high"
+                className="h-auto w-full"
+                style={{
+                  maskImage:
+                    'linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 6%, #000 84%, transparent 100%)',
+                  maskComposite: 'intersect',
+                  WebkitMaskImage:
+                    'linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 6%, #000 84%, transparent 100%)',
+                  WebkitMaskComposite: 'source-in',
+                }}
+              />
             </figure>
           </div>
         </section>
 
-        <section aria-label="Janam in numbers" className="mx-auto max-w-6xl px-5 pb-20">
-          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[28px] bg-line ring-1 ring-line md:grid-cols-4">
-            {[
-              ['22', 'Indian languages understood, mixed with English'],
-              ['0', 'keystrokes: made for gloved hands'],
-              ['200', 'beds on one ward, tested without a stutter'],
-              ['Seconds', 'for an alert to reach the doctor’s phone'],
-            ].map(([v, l]) => (
-              <div key={l} className="bg-paper px-5 py-5 sm:px-6 sm:py-6">
-                <dt className="sr-only">{l}</dt>
-                <dd className="num text-[1.8rem] font-bold leading-none text-brand sm:text-[2.2rem]">{v}</dd>
-                <dd className="mt-2 text-[14px] leading-snug text-ink-2">{l}</dd>
-              </div>
-            ))}
-          </dl>
+        <section aria-label="Janam in numbers" className="relative px-5 pt-6 pb-20">
+          <div className="mx-auto max-w-6xl overflow-hidden rounded-[36px] bg-[linear-gradient(120deg,#241f6b_0%,#3b2f9e_60%,#6d3fc0_100%)] px-6 py-10 text-white shadow-[0_30px_80px_-40px_rgba(36,31,107,0.7)] sm:px-10">
+            <dl className="grid grid-cols-2 gap-y-10 md:grid-cols-4 md:divide-x md:divide-white/15">
+              {[
+                ['22', 'Indian languages', 'understood, mixed with English'],
+                ['~1s', 'from voice to chart', 'measured on a live reading'],
+                ['200', 'beds on one board', 'tested with no slowdown'],
+                ['0', 'keystrokes', 'made for gloved hands'],
+              ].map(([v, t, d]) => (
+                <div key={t} className="px-2 text-center md:px-6">
+                  <dt className="sr-only">{t}</dt>
+                  <dd className="num bg-gradient-to-b from-white to-[#d9d2ff] bg-clip-text text-[clamp(2.8rem,6vw,4.4rem)] font-bold leading-none text-transparent">{v}</dd>
+                  <dd className="mt-3 text-[16px] font-semibold">{t}</dd>
+                  <dd className="mt-1 text-[13px] text-white/70">{d}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </section>
 
         <section id="ward" className="scroll-mt-24 bg-[linear-gradient(180deg,transparent,#f1effb_18%,#f1effb_82%,transparent)] py-20">
