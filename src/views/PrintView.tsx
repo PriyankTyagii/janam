@@ -21,7 +21,10 @@ export function PrintView({ id }: { id: string }) {
       </div>
       <header className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-[#12292b] pb-3">
         <div>
-          <h1 className="text-[1.7rem] font-bold">Partograph, Bed {p.bed}</h1>
+          <h1 className="flex items-center gap-3 text-[1.7rem] font-bold">
+            <img src="./brand/janam-mark.png" alt="" width={40} height={40} className="size-10" />
+            Partograph, Bed {p.bed}
+          </h1>
           <p className="text-[15px]">
             Admitted {new Date(p.admittedAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
             {d ? `. Delivered ${d.timeLabel ?? clockTime(d.at)}${d.sex ? `, baby ${d.sex}` : ''}${d.criedAtBirth === true ? ', cried at birth' : d.criedAtBirth === false ? ', did not cry at birth' : ''}.` : '. In labour.'}

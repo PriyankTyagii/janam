@@ -225,8 +225,11 @@ export function Landing() {
       </main>
 
       <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-8 text-[14px] text-ink-2 md:flex-row md:justify-between">
-          <p>Documentation and alert aid. Clinical decisions remain with the care provider.</p>
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-[14px] text-ink-2 md:flex-row md:items-end md:justify-between">
+          <div className="space-y-3">
+            <img src="./brand/janam-logo.png" alt="Janam maternal care" width={128} height={118} className="h-24 w-auto" />
+            <p>Documentation and alert aid. Clinical decisions remain with the care provider.</p>
+          </div>
           <p>
             Built hands-free with Wispr Flow for India Runs on Voice.{' '}
             <a className="font-semibold text-brand underline" href="https://github.com/PriyankTyagii/janam">Source on GitHub</a>
