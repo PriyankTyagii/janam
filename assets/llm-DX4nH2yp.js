@@ -1,0 +1,16 @@
+import{t as e}from"./index-Dz9H4u_I.js";function t(e){return e.startsWith(`gsk_`)?{name:`Groq`,endpoint:`https://api.groq.com/openai/v1/chat/completions`,model:`openai/gpt-oss-120b`,extra:{reasoning_effort:`low`}}:{name:`Grok`,endpoint:`https://api.x.ai/v1/chat/completions`,model:`grok-4.20-0309-non-reasoning`,extra:{}}}var n=e=>({anyOf:[{type:e},{type:`null`}]}),r=[`cervical_dilation_cm`,`fhr_bpm`,`contractions_per_10min`,`contraction_duration_sec`,`maternal_pulse`,`bp_systolic`,`bp_diastolic`,`temperature_c`,`liquor`,`notes`],i={type:`object`,additionalProperties:!1,required:[`bed`,...r,`low_confidence_fields`],properties:{bed:n(`integer`),cervical_dilation_cm:n(`number`),fhr_bpm:n(`integer`),contractions_per_10min:n(`integer`),contraction_duration_sec:n(`integer`),maternal_pulse:n(`integer`),bp_systolic:n(`integer`),bp_diastolic:n(`integer`),temperature_c:n(`number`),liquor:{anyOf:[{type:`string`,enum:[`clear`,`meconium`,`blood`]},{type:`null`}]},notes:n(`string`),low_confidence_fields:{type:`array`,items:{type:`string`,enum:r}}}},a=`You turn a labour-room nurse's spoken note into partograph fields.
+The note is a speech-to-text transcript from India: Hindi, Kannada, Tamil, Telugu, Marathi or Bengali mixed with English medical words, possibly misheard. Number words have mostly been converted to digits already.
+
+Rules:
+- Use null for anything the nurse did not say. Never guess or carry values over.
+- "bed" is the bed number only if the nurse said one. If she did not, bed is null: never infer it from the list of beds.
+- If the nurse corrects herself ("140, nahi, 145" / "140 no 145"), keep the last value.
+- "dhadkan", "heart rate", "FHR" = fetal heart rate unless clearly the mother's pulse ("pulse", "nadi", "nabz").
+- "das minute mein teen contraction" = contractions_per_10min 3. Duration is in seconds.
+- BP "120 by 80" = systolic 120, diastolic 80.
+- Temperature in °C; convert °F if the value is above 45.
+- liquor: clear / meconium (green, "hara") / blood.
+- notes: short English note only for clinically relevant things not covered by a field, else null.
+- Copy implausible numbers exactly as heard; the app range-checks them.
+- List in low_confidence_fields any field you had to infer from unclear or garbled words.
+Reply with the JSON object only.`;async function o(n,o){let s=e();if(!s)return null;let c=t(s),l=new AbortController,u=setTimeout(()=>l.abort(),12e3);try{let e=await fetch(c.endpoint,{method:`POST`,signal:l.signal,headers:{Authorization:`Bearer ${s}`,"Content-Type":`application/json`},body:JSON.stringify({model:c.model,temperature:0,...c.extra,messages:[{role:`system`,content:a},{role:`user`,content:`Beds currently in labour: ${o.length?o.join(`, `):`none`}.\nTranscript: ${n}`}],response_format:{type:`json_schema`,json_schema:{name:`partograph_reading`,schema:i,strict:!0}}})});if(!e.ok)throw Error(`${c.name} ${e.status}: ${await e.text().catch(()=>``)}`);let t=(await e.json()).choices?.[0]?.message;if(!t?.content||t.refusal)return null;let u=JSON.parse(t.content.replace(/^```(?:json)?\s*|\s*```$/g,``));return u.low_confidence_fields=(u.low_confidence_fields??[]).filter(e=>r.includes(e)),u}catch(e){return console.warn(`[janam] ${c.name} extraction failed, using rule parser`,e),null}finally{clearTimeout(u)}}export{o as extractWithLLM};
