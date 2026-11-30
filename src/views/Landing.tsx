@@ -127,7 +127,7 @@ export function Landing() {
               Nurses say the reading out loud. Janam charts the labour, asks for what was missed, and makes sure the doctor hears about every danger sign.
             </p>
             <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
-              <Fact>7 Indian languages, mixed with English</Fact>
+              <Fact>All 22 Indian languages, mixed with English</Fact>
               <Fact>WHO partograph, alert and action lines</Fact>
               <Fact>No typing, made for gloved hands</Fact>
               <Fact>Doctor alerts and a signed shift report</Fact>

@@ -60,6 +60,20 @@ Janam turns the partograph into a conversation. The phone sits on a stand an arm
 ![Station board: two nurses' phones on one ward](docs/station-board.png)
 ![A 200-bed ward filtered to beds that need review](docs/ward-200-needs-review.png)
 
+## 22 languages
+
+Janam understands and replies in English and all 22 scheduled languages of India: Assamese, Bengali, Bodo, Dogri, Gujarati, Hindi, Kannada, Kashmiri, Konkani, Maithili, Malayalam, Manipuri, Marathi, Nepali, Odia, Punjabi, Sanskrit, Santali, Sindhi, Tamil, Telugu and Urdu.
+
+| | Languages | How replies are spoken |
+|---|---|---|
+| Bulbul's own voice | Hindi, English, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi, Odia | In the language itself |
+| Devanagari script | Bodo, Dogri, Konkani, Maithili, Nepali, Sanskrit | Hindi voice reads the native text |
+| Assamese | Assamese | Bengali voice reads the native text |
+| Perso-Arabic script | Urdu, Kashmiri, Sindhi | Native text on screen, right to left; the matching Hindi sentence is spoken |
+| In progress | Manipuri, Santali | Speech recognition works; replies are in English until native translations are added |
+
+Speech recognition (Sarvam saaras:v3) covers all 22. Number words and native digits are normalised for every script. Reply phrases for the newer languages are hand-written and **need native-speaker review**.
+
 ## Noise and mixed language
 
 - **Short clips, not open recording.** After the wake word, Janam records one utterance. Energy-based voice activity detection calibrates to the room's noise floor and stops after about 1 second of silence. Clips with less than 0.5 s of speech (coughs, clatter, monitor beeps) are ignored.
