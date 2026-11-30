@@ -195,26 +195,6 @@ export function Landing() {
           </div>
         </section>
 
-        <section aria-label="Janam in numbers" className="relative px-5 pt-6 pb-20">
-          <div className="mx-auto max-w-6xl overflow-hidden rounded-[36px] bg-[linear-gradient(120deg,#241f6b_0%,#3b2f9e_60%,#6d3fc0_100%)] px-6 py-10 text-white shadow-[0_30px_80px_-40px_rgba(36,31,107,0.7)] sm:px-10">
-            <dl className="grid grid-cols-2 gap-y-10 md:grid-cols-4 md:divide-x md:divide-white/15">
-              {[
-                ['22', 'Indian languages', 'understood, mixed with English'],
-                ['~1s', 'from voice to chart', 'measured on a live reading'],
-                ['200', 'beds on one board', 'tested with no slowdown'],
-                ['0', 'keystrokes', 'made for gloved hands'],
-              ].map(([v, t, d]) => (
-                <div key={t} className="px-2 text-center md:px-6">
-                  <dt className="sr-only">{t}</dt>
-                  <dd className="num bg-gradient-to-b from-white to-[#d9d2ff] bg-clip-text text-[clamp(2.8rem,6vw,4.4rem)] font-bold leading-none text-transparent">{v}</dd>
-                  <dd className="mt-3 text-[16px] font-semibold">{t}</dd>
-                  <dd className="mt-1 text-[13px] text-white/70">{d}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </section>
-
         <section id="ward" className="scroll-mt-24 bg-[linear-gradient(180deg,transparent,#f1effb_18%,#f1effb_82%,transparent)] py-20">
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 lg:grid-cols-[0.85fr_1.15fr]">
             <div>
