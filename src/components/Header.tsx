@@ -7,16 +7,9 @@ import { useUI } from '../store/ui'
 import { openAlerts, useWard } from '../store/ward'
 import type { LangCode } from '../types'
 
-/** Mark: a labour-progress curve rising to a dot (the baby), over the alert line. */
-export function Logo() {
-  return (
-    <svg viewBox="0 0 32 32" className="size-9 shrink-0" aria-hidden>
-      <rect width="32" height="32" rx="10" fill="var(--data)" />
-      <path d="M7 24 L25 8" stroke="var(--brand-ink)" strokeOpacity=".35" strokeWidth="2" strokeLinecap="round" />
-      <path d="M7 24 C 13 22, 16 15, 24 12" stroke="var(--brand-ink)" strokeWidth="2.8" fill="none" strokeLinecap="round" />
-      <circle cx="24" cy="12" r="3.2" fill="var(--brand-ink)" />
-    </svg>
-  )
+/** The Janam mark: mother and baby, a voice wave and an alert bell. */
+export function Logo({ className = 'size-10' }: { className?: string }) {
+  return <img src="./brand/janam-mark.png" alt="" width={40} height={40} className={`${className} shrink-0 rounded-xl bg-white object-contain`} />
 }
 
 function Tabs({ route, className = '' }: { route: Route; className?: string }) {
@@ -27,7 +20,7 @@ function Tabs({ route, className = '' }: { route: Route; className?: string }) {
     <a
       href={href}
       aria-current={active ? 'page' : undefined}
-      className={`flex min-h-10 flex-1 items-center justify-center rounded-[11px] px-2 text-[15px] font-semibold transition-colors ${
+      className={`flex min-h-10 flex-1 shrink-0 items-center justify-center whitespace-nowrap rounded-[11px] px-1.5 text-[14px] font-semibold transition-colors sm:px-2 sm:text-[15px] ${
         active ? 'bg-paper text-ink shadow-sm' : 'text-ink-2 hover:text-ink'
       }`}
     >
@@ -40,7 +33,7 @@ function Tabs({ route, className = '' }: { route: Route; className?: string }) {
     </a>
   )
   return (
-    <nav aria-label="Views" className={`flex rounded-[14px] bg-raised p-1 ${className}`}>
+    <nav aria-label="Views" className={`flex overflow-x-auto rounded-[14px] bg-raised p-1 [scrollbar-width:none] ${className}`}>
       {tab('Ward', '#/', route.name === 'ward' || route.name === 'bed' || route.name === 'print')}
       {tab('Alerts', '#/alerts', route.name === 'alerts', open.length)}
       {tab('Handover', '#/handover', route.name === 'handover')}
