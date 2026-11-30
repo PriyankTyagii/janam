@@ -86,6 +86,14 @@ Speech recognition (Sarvam saaras:v3) covers all 22. Number words and native dig
 - **Missing bed.** Janam asks “Which bed?”. If only one bed is active, it assumes that bed and says so.
 - **Nothing is saved silently.** Every save is confirmed aloud. Fields heard with low confidence are shown in amber with a dotted underline.
 
+## Run it with Docker
+
+```bash
+docker compose up --build
+```
+
+Open http://localhost:3000. No API keys or `.env` file are needed: without keys Janam uses the browser's speech recognition and voice, and the on-device parser.
+
 ## Run it locally
 
 ```bash
