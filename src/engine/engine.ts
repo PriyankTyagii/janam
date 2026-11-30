@@ -5,7 +5,7 @@
  * Never saves silently: every save produces a spoken confirmation. Out-of-range
  * values are asked back and only saved after "haan" or a corrected number.
  */
-import { phrase } from '../config/languages'
+import { phrase, speechLang } from '../config/languages'
 import type { RangedField } from '../config/clinicalRules'
 import { newAlerts } from '../lib/alerts'
 import { clarificationFor, dueChecks, joinLabels, type Clarification } from '../lib/checks'
@@ -40,6 +40,8 @@ export interface Reply {
   acknowledgedBed?: number
   /** An entry was undone: close any referral it opened. */
   undone?: boolean
+  /** What to speak, when it differs from what is shown (e.g. Urdu shown, Hindi spoken). */
+  speech?: string
 }
 
 type Pending =
@@ -76,7 +78,14 @@ export function pendingQuestion(): string | null {
 }
 
 const lang = () => settings.get().lang
-const say = (key: Parameters<typeof phrase>[1], vars?: Record<string, string | number>) => phrase(lang(), key, vars)
+
+/** Every phrase used while answering, so the reply can be re-rendered in the speaking language. */
+let used: { out: string; key: Parameters<typeof phrase>[1]; vars?: Record<string, string | number> }[] = []
+const say = (key: Parameters<typeof phrase>[1], vars?: Record<string, string | number>) => {
+  const out = phrase(lang(), key, vars)
+  used.push({ out, key, vars })
+  return out
+}
 
 const READING_KEYS: FieldKey[] = [
   'cervical_dilation_cm', 'fhr_bpm', 'contractions_per_10min', 'contraction_duration_sec',
@@ -193,6 +202,18 @@ export interface HandleOptions {
 }
 
 export async function handle(raw: string, opts: HandleOptions = {}): Promise<Reply> {
+  used = []
+  const reply = await answer(raw, opts)
+  const spoken = speechLang(lang())
+  if (spoken !== lang()) {
+    let speech = reply.say
+    for (const u of used) speech = speech.replace(u.out, phrase(spoken, u.key, u.vars))
+    reply.speech = speech
+  }
+  return reply
+}
+
+async function answer(raw: string, opts: HandleOptions): Promise<Reply> {
   const text = stripWakeWord(raw)
   if (!text) return { say: say('sorry'), kind: 'error', listenAgain: true }
   if (pending && Date.now() - pending.at > PENDING_TTL) pending = null
