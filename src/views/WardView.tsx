@@ -4,6 +4,7 @@ import { BedRow } from '../components/BedRow'
 import { dueChecks } from '../lib/checks'
 import { StatusIcon } from '../components/StatusChip'
 import { runDemo } from '../demo/demo'
+import { processTranscript } from '../engine/voice'
 import { clockTime, useNow } from '../hooks'
 import { clock } from '../lib/clock'
 import { patientStatus, type Status } from '../lib/alerts'
@@ -59,6 +60,12 @@ export function WardView() {
         ? 'Keep a close eye on the amber beds.'
         : 'Every bed is on track.'
 
+  const demoButton = !clock.isVirtual && !ui.demo.running
+
+  if (active.length === 0 && delivered.length === 0) {
+    return <EmptyWard now={now} demoButton={demoButton} />
+  }
+
   return (
     <div className="space-y-5">
       <section className="rounded-[28px] bg-brand-tint p-5 sm:p-6" aria-labelledby="ward-title">
@@ -78,8 +85,8 @@ export function WardView() {
                 <Count status="green" n={counts.green} label="On track" />
               </div>
             )}
-            {!clock.isVirtual && !ui.demo.running && (
-              <button type="button" data-testid="run-demo" onClick={() => void runDemo()} className="btn btn-primary self-start md:self-end">
+            {demoButton && (
+              <button type="button" data-testid="run-demo" onClick={() => void runDemo()} className="btn btn-primary !rounded-full self-start md:self-end">
                 <svg viewBox="0 0 20 20" className="size-4" aria-hidden><path d="M6 4.5v11l9-5.5z" fill="currentColor" /></svg>
                 Run demo shift
               </button>
@@ -88,22 +95,10 @@ export function WardView() {
         </div>
       </section>
 
-      {active.length === 0 && (
-        <section className="card p-6">
-          <h2 className="text-[1.2rem] font-semibold">Start a chart by voice</h2>
-          <ol className="mt-3 space-y-2.5 text-[16px] text-ink-2">
-            <li className="flex gap-3"><span className="num grid size-7 shrink-0 place-items-center rounded-full bg-brand-tint text-[14px] font-semibold text-brand">1</span>Say “Janam”, or tap the mic below.</li>
-            <li className="flex gap-3"><span className="num grid size-7 shrink-0 place-items-center rounded-full bg-brand-tint text-[14px] font-semibold text-brand">2</span><span>
-              Say <span className="font-semibold text-ink">“New patient Bed 1, active labour, four centimetre.”</span>
-              <span className="block text-[14px]">That admits Bed 1 with the cervix open 4 cm, the start of active labour on the partograph.</span>
-            </span></li>
-            <li className="flex gap-3"><span className="num grid size-7 shrink-0 place-items-center rounded-full bg-brand-tint text-[14px] font-semibold text-brand">3</span>Janam starts the partograph and confirms it aloud.</li>
-          </ol>
-          <p className="mt-4 text-[14px] text-ink-2">No microphone handy? Run the demo shift above: it replays a sample labour in about a minute.</p>
-        </section>
-      )}
 
       {active.length > 0 && <BedList active={active} now={now} highlight={ui.lastUpdated} />}
+
+      {active.length > 0 && !ui.demo.running && <PhraseGuide bed={active[0].bed} />}
 
       {delivered.length > 0 && (
         <section>
@@ -206,6 +201,135 @@ function BedList({ active, now, highlight }: { active: ReturnType<typeof useWard
         </div>
       )}
       {!shown.length && <p className="card p-5 text-ink-2">No beds match. Clear the filter or search.</p>}
+    </section>
+  )
+}
+
+const MIC = (
+  <svg viewBox="0 0 24 24" className="size-5" aria-hidden><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor" /><path d="M5 11.5a7 7 0 0014 0M12 18.5V22" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" /></svg>
+)
+
+/** One thing the nurse can say. Tapping it runs the same command, for trying Janam without a microphone. */
+function Phrase({ say, means, testid }: { say: string; means: string; testid?: string }) {
+  return (
+    <li>
+      <button
+        type="button"
+        data-testid={testid}
+        onClick={() => void processTranscript(say)}
+        className="group flex h-full w-full items-start gap-3 rounded-[22px] border border-line bg-paper p-4 text-left transition-[transform,border-color,box-shadow] hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-[0_14px_30px_-18px_rgba(36,31,107,0.45)] active:translate-y-0"
+      >
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-tint text-[#5b4bdb] transition-colors group-hover:bg-brand group-hover:text-brand-ink">{MIC}</span>
+        <span className="min-w-0">
+          <span className="block text-[16px] font-semibold leading-snug">“{say}”</span>
+          <span className="mt-1 block text-[14px] leading-snug text-ink-2">{means}</span>
+        </span>
+      </button>
+    </li>
+  )
+}
+
+function Bubble({ who, children, tone = 'plain' }: { who: 'nurse' | 'janam'; children: React.ReactNode; tone?: 'plain' | 'ok' | 'ask' }) {
+  const nurse = who === 'nurse'
+  return (
+    <div className={`flex ${nurse ? 'justify-end' : 'justify-start'}`}>
+      <p
+        className={`max-w-[88%] rounded-[18px] px-4 py-2.5 text-[15px] leading-snug ${
+          nurse ? 'rounded-br-md bg-brand text-brand-ink' : tone === 'ask' ? 'rounded-bl-md bg-watch-tint font-medium text-watch' : 'rounded-bl-md bg-paper font-medium text-ink ring-1 ring-line'
+        }`}
+      >
+        {children}
+      </p>
+    </div>
+  )
+}
+
+const STEP_ICONS = [
+  MIC,
+  <svg key="w" viewBox="0 0 24 24" className="size-5" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4" /></svg>,
+  <svg key="c" viewBox="0 0 24 24" className="size-5" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19V5M4 19h16" /><path d="M7 15l4-4 3 2 5-6" /></svg>,
+]
+
+function EmptyWard({ now, demoButton }: { now: number; demoButton: boolean }) {
+  return (
+    <div className="space-y-6" data-testid="empty-ward">
+      <section className="relative overflow-hidden rounded-[32px] bg-[radial-gradient(70%_120%_at_0%_0%,var(--brand-tint),transparent_65%),radial-gradient(60%_100%_at_100%_100%,color-mix(in_srgb,#ec4899_10%,transparent),transparent_60%)] p-6 ring-1 ring-line sm:p-8" aria-labelledby="ward-title">
+        <div className="grid items-center gap-8 md:grid-cols-[1.1fr_1fr]">
+          <div>
+            <p className="num text-[14px] font-medium text-ink-2">{greeting(now)}, {clockTime(now)}</p>
+            <h1 id="ward-title" className="mt-2 text-[clamp(2rem,4vw,2.8rem)] font-bold leading-[1.1] tracking-[-0.02em]">Your ward is ready</h1>
+            <p className="mt-3 max-w-[26rem] text-[17px] leading-relaxed text-ink-2">
+              Say <span className="font-semibold text-ink">“Janam”</span> and the reading. Janam starts the partograph, confirms aloud and asks for anything missing.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              {demoButton && (
+                <button type="button" data-testid="run-demo" onClick={() => void runDemo()} className="btn btn-primary !min-h-12 !rounded-full !px-6">
+                  <svg viewBox="0 0 20 20" className="size-4" aria-hidden><path d="M6 4.5v11l9-5.5z" fill="currentColor" /></svg>
+                  Run demo shift
+                </button>
+              )}
+              <span className="flex items-center gap-2 text-[14px] text-ink-2">
+                <span className="size-2 rounded-full bg-ok" aria-hidden /> Listening for “Janam”, or tap the mic below
+              </span>
+            </div>
+          </div>
+          <div className="space-y-2.5 rounded-[24px] bg-raised/70 p-4 ring-1 ring-line" aria-label="Example conversation">
+            <Bubble who="nurse">New patient Bed 1, active labour, chaar centimetre</Bubble>
+            <Bubble who="janam">Bed 1 admitted, 4 centimetre, chart started.</Bubble>
+            <Bubble who="janam" tone="ask">Heart rate, contractions, pulse and BP also due. Say them now, or say skip.</Bubble>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="try-title">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="try-title" className="text-[1.25rem] font-semibold">Try saying</h2>
+          <span className="text-[14px] text-ink-2">Tap a card to try it without a microphone</span>
+        </div>
+        <ul className="grid gap-3 md:grid-cols-3">
+          <Phrase testid="phrase-admit" say="New patient Bed 1, active labour, four centimetre" means="Admits Bed 1 with the cervix open 4 cm" />
+          <Phrase say="नया पेशेंट बेड 2, पाँच सेंटीमीटर" means="The same in Hindi: admits Bed 2 at 5 cm" />
+          <Phrase say="New patient Bed 3, chaar centimetre, dhadkan 140" means="Hinglish: Bed 3 at 4 cm, baby’s heart rate 140" />
+        </ul>
+      </section>
+
+      <section aria-label="How it works">
+        <ol className="grid gap-3 md:grid-cols-3">
+          {[
+            ['Say “Janam”', 'Or tap the mic. Janam beeps and listens; gloves stay on.'],
+            ['Speak the reading', 'In your language, mixed with English: “dhadkan 140, BP 120 by 80”.'],
+            ['Janam charts it', 'The partograph updates, Janam confirms aloud, and danger raises an alert.'],
+          ].map(([t, b], k) => (
+            <li key={t} className="flex gap-3 rounded-[22px] bg-raised/60 p-4">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-paper text-[#5b4bdb] ring-1 ring-line">{STEP_ICONS[k]}</span>
+              <span>
+                <span className="block text-[16px] font-semibold">{t}</span>
+                <span className="mt-0.5 block text-[14px] leading-snug text-ink-2">{b}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+  )
+}
+
+/** Once beds exist: the next things worth saying, aimed at a real bed. */
+function PhraseGuide({ bed }: { bed: number }) {
+  return (
+    <section aria-labelledby="guide-title" className="pt-2">
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="guide-title" className="text-[1.1rem] font-semibold">Try saying</h2>
+        <span className="text-[14px] text-ink-2">Or tap to try it</span>
+      </div>
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <Phrase say={`Bed ${bed}, dhadkan 150, BP 120 by 80`} means="Records the baby’s heart rate and BP" />
+        <Phrase say={`Bed ${bed}, chhe centimetre, teen contraction`} means="Cervix 6 cm, 3 contractions in 10 minutes" />
+        <Phrase say={`Read Bed ${bed}`} means="Hear the latest values and the trend" />
+        <Phrase say={`Bed ${bed}, dhadkan 172`} means="Too fast: raises an alert for the doctor" />
+        <Phrase say="Galat hai" means="Undo the last entry" />
+        <Phrase say="Handover" means="A spoken summary of every bed" />
+      </ul>
     </section>
   )
 }
