@@ -20,7 +20,7 @@ export function MiniTrace({ p, now }: { p: Patient; now: number }) {
 
   const ends = start ? lineEnds(start) : null
   return (
-    <svg viewBox={`-2 -2 ${W + 4} ${Hh + 4}`} className="h-24 w-[9.5rem] shrink-0" role="img" aria-label={`Dilation trace, ${pts.length} examinations`}>
+    <svg viewBox={`-2 -2 ${W + 4} ${Hh + 4}`} className="h-24 w-[min(9.5rem,34vw)] shrink-0" role="img" aria-label={`Dilation trace, ${pts.length} examinations`}>
       {[0, 2, 4, 6, 8, 10].map((d) => (
         <line key={d} x1={0} x2={W} y1={y(d)} y2={y(d)} stroke={c.line} strokeWidth={d === 0 || d === 10 ? 1 : 0.6} />
       ))}
