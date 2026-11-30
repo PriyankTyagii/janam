@@ -1,17 +1,78 @@
 import type { LangCode } from '../types'
+import { MORE_PHRASES } from './phrases.more'
 
-export const LANGUAGES: { code: LangCode; label: string; bcp47: string }[] = [
-  { code: 'hi', label: 'हिन्दी', bcp47: 'hi-IN' },
-  { code: 'en', label: 'English', bcp47: 'en-IN' },
-  { code: 'mr', label: 'मराठी', bcp47: 'mr-IN' },
-  { code: 'kn', label: 'ಕನ್ನಡ', bcp47: 'kn-IN' },
-  { code: 'ta', label: 'தமிழ்', bcp47: 'ta-IN' },
-  { code: 'te', label: 'తెలుగు', bcp47: 'te-IN' },
-  { code: 'bn', label: 'বাংলা', bcp47: 'bn-IN' },
+export interface Language {
+  code: LangCode
+  /** Name in its own script. */
+  label: string
+  /** English name, for search and the README. */
+  english: string
+  /** BCP-47 tag for speech recognition. */
+  bcp47: string
+  /** Voice used to speak replies. Bulbul speaks 11 languages; others borrow the nearest voice. */
+  voice: string
+  /** Language whose sentences are spoken (the screen always shows the chosen language). */
+  speakAs: LangCode
+}
+
+const L = (code: LangCode, label: string, english: string, voice: string, speakAs: LangCode = code): Language => ({
+  code, label, english, bcp47: `${code}-IN`, voice, speakAs,
+})
+
+/**
+ * English and all 22 scheduled languages. Speech recognition (Sarvam saaras:v3) covers every one.
+ * Spoken replies: Bulbul's own voice for 11; Devanagari-script languages are read by the Hindi
+ * voice and Assamese by the Bengali voice; Urdu, Kashmiri and Sindhi show their own script while
+ * the Hindi voice speaks the matching Hindi sentence (mutually intelligible when spoken);
+ * Manipuri and Santali use English replies until native translations are added.
+ */
+export const LANGUAGES: Language[] = [
+  L('hi', 'हिन्दी', 'Hindi', 'hi-IN'),
+  L('en', 'English', 'English', 'en-IN'),
+  L('as', 'অসমীয়া', 'Assamese', 'bn-IN'),
+  L('bn', 'বাংলা', 'Bengali', 'bn-IN'),
+  L('brx', 'बड़ो', 'Bodo', 'hi-IN'),
+  L('doi', 'डोगरी', 'Dogri', 'hi-IN'),
+  L('gu', 'ગુજરાતી', 'Gujarati', 'gu-IN'),
+  L('kn', 'ಕನ್ನಡ', 'Kannada', 'kn-IN'),
+  L('ks', 'کٲشُر', 'Kashmiri', 'hi-IN', 'hi'),
+  L('kok', 'कोंकणी', 'Konkani', 'hi-IN'),
+  L('mai', 'मैथिली', 'Maithili', 'hi-IN'),
+  L('ml', 'മലയാളം', 'Malayalam', 'ml-IN'),
+  L('mni', 'ꯃꯩꯇꯩꯂꯣꯟ', 'Manipuri', 'en-IN', 'en'),
+  L('mr', 'मराठी', 'Marathi', 'mr-IN'),
+  L('ne', 'नेपाली', 'Nepali', 'hi-IN'),
+  L('od', 'ଓଡ଼ିଆ', 'Odia', 'od-IN'),
+  L('pa', 'ਪੰਜਾਬੀ', 'Punjabi', 'pa-IN'),
+  L('sa', 'संस्कृतम्', 'Sanskrit', 'hi-IN'),
+  L('sat', 'ᱥᱟᱱᱛᱟᱲᱤ', 'Santali', 'en-IN', 'en'),
+  L('sd', 'سنڌي', 'Sindhi', 'hi-IN', 'hi'),
+  L('ta', 'தமிழ்', 'Tamil', 'ta-IN'),
+  L('te', 'తెలుగు', 'Telugu', 'te-IN'),
+  L('ur', 'اردو', 'Urdu', 'hi-IN', 'hi'),
 ]
 
+export function language(code: LangCode): Language {
+  return LANGUAGES.find((l) => l.code === code) ?? LANGUAGES[1]
+}
+
 export function bcp47(code: LangCode): string {
-  return LANGUAGES.find((l) => l.code === code)?.bcp47 ?? 'en-IN'
+  return language(code).bcp47
+}
+
+/** Voice tag for text-to-speech. */
+export function voiceTag(code: LangCode): string {
+  return language(code).voice
+}
+
+/** Language whose sentences are spoken aloud for this screen language. */
+export function speechLang(code: LangCode): LangCode {
+  return language(code).speakAs
+}
+
+/** Right-to-left scripts. */
+export function isRtl(code: LangCode): boolean {
+  return code === 'ur' || code === 'ks' || code === 'sd'
 }
 
 /**
@@ -44,7 +105,7 @@ export interface Phrases {
   unacked: string
 }
 
-export const PHRASES: Record<LangCode, Phrases> = {
+const BASE_PHRASES: Partial<Record<LangCode, Phrases>> = {
   en: {
     admitted: 'Bed {b} admitted, {cm}chart started.',
     saved: 'Bed {b}, {parts}. Saved.',
@@ -222,7 +283,17 @@ export const PHRASES: Record<LangCode, Phrases> = {
   },
 }
 
+/** Every language with its own phrases; Manipuri and Santali fall back to English. */
+export const PHRASES: Partial<Record<LangCode, Phrases>> = { ...BASE_PHRASES, ...(MORE_PHRASES as Partial<Record<LangCode, Phrases>>) }
+
 export function phrase(lang: LangCode, key: keyof Phrases, vars: Record<string, string | number> = {}): string {
-  const tpl = PHRASES[lang]?.[key] ?? PHRASES.en[key]
+  const tpl = PHRASES[lang]?.[key] ?? PHRASES.en![key]
   return tpl.replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? String(vars[k]) : ''))
+}
+
+/** A phrase as shown on screen, plus the sentence to speak when the speaking language differs. */
+export function phraseReply(lang: LangCode, key: keyof Phrases, vars: Record<string, string | number> = {}): { say: string; speech?: string } {
+  const say = phrase(lang, key, vars)
+  const spoken = speechLang(lang)
+  return spoken === lang ? { say } : { say, speech: phrase(spoken, key, vars) }
 }
