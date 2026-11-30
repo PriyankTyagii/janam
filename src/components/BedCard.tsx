@@ -40,7 +40,7 @@ export function BedCard({ p, now, highlight }: { p: Patient; now: number; highli
       href={`#/bed/${p.id}`}
       data-testid={`bed-card-${p.bed}`}
       data-status={status}
-      className={`card p-5 ${red ? '!border-crit !bg-crit-tint' : status === 'amber' ? '!border-watch-line' : 'hover:!border-brand/40'} ${highlight ? 'just-updated' : ''}`}
+      className={`card min-w-0 p-5 ${red ? '!border-crit !bg-crit-tint' : status === 'amber' ? '!border-watch-line' : 'hover:!border-brand/40'} ${highlight ? 'just-updated' : ''}`}
       aria-label={`Bed ${p.bed}, ${status === 'red' ? 'needs review' : status === 'amber' ? 'watch closely' : 'on track'}. Open partograph.`}
     >
       <div className="flex items-center justify-between gap-3">
@@ -84,7 +84,7 @@ export function BedCard({ p, now, highlight }: { p: Patient; now: number; highli
       <div className="mt-3 flex flex-wrap items-center gap-2 text-[14px] text-ink-2">
         <span>Checked {ago(now - lastCheck(p))}</span>
         {due.length > 0 && (
-          <span className="chip !py-0.5 bg-watch-tint text-watch" data-testid={`due-${p.bed}`}>
+          <span className="chip !py-0.5 !whitespace-normal bg-watch-tint text-watch" data-testid={`due-${p.bed}`}>
             Due: {joinLabels(due.slice(0, 3).map((d) => d.label))}{due.length > 3 ? ` +${due.length - 3}` : ''}
           </span>
         )}
