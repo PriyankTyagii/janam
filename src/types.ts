@@ -104,4 +104,7 @@ export interface Alert {
   message: string
 }
 
-export type LangCode = 'en' | 'hi' | 'mr' | 'kn' | 'ta' | 'te' | 'bn'
+/** English plus the 22 scheduled languages of India (Sarvam's codes). */
+export type LangCode =
+  | 'en' | 'hi' | 'bn' | 'mr' | 'te' | 'ta' | 'gu' | 'ur' | 'kn' | 'od' | 'ml' | 'pa'
+  | 'as' | 'mai' | 'sat' | 'ks' | 'ne' | 'kok' | 'sd' | 'doi' | 'mni' | 'brx' | 'sa'
