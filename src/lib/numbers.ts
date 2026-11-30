@@ -64,6 +64,26 @@ const EXTRA: Record<string, number> = {
   // Telugu script
   'ఒకటి': 1, 'రెండు': 2, 'మూడు': 3, 'నాలుగు': 4, 'ఐదు': 5, 'ఆరు': 6, 'ఏడు': 7, 'ఎనిమిది': 8,
   'తొమ్మిది': 9, 'పది': 10, 'వంద': 100,
+  // Gujarati
+  'એક': 1, 'બે': 2, 'ત્રણ': 3, 'ચાર': 4, 'પાંચ': 5, 'છ': 6, 'સાત': 7, 'આઠ': 8, 'નવ': 9, 'દસ': 10,
+  'વીસ': 20, 'ત્રીસ': 30, 'ચાલીસ': 40, 'પચાસ': 50, 'સાઠ': 60, 'સિત્તેર': 70, 'એંસી': 80, 'નેવું': 90, 'સો': 100,
+  // Malayalam
+  'ഒന്ന്': 1, 'രണ്ട്': 2, 'മൂന്ന്': 3, 'നാല്': 4, 'അഞ്ച്': 5, 'ആറ്': 6, 'ഏഴ്': 7, 'എട്ട്': 8, 'ഒമ്പത്': 9,
+  'പത്ത്': 10, 'നൂറ്': 100, randu: 2, moonnu: 3, anchu: 5, ombathu: 9,
+  // Punjabi
+  'ਇੱਕ': 1, 'ਦੋ': 2, 'ਤਿੰਨ': 3, 'ਚਾਰ': 4, 'ਪੰਜ': 5, 'ਛੇ': 6, 'ਸੱਤ': 7, 'ਅੱਠ': 8, 'ਨੌਂ': 9, 'ਦਸ': 10,
+  'ਵੀਹ': 20, 'ਤੀਹ': 30, 'ਚਾਲੀ': 40, 'ਪੰਜਾਹ': 50, 'ਸੱਠ': 60, 'ਸੱਤਰ': 70, 'ਅੱਸੀ': 80, 'ਨੱਬੇ': 90, 'ਸੌ': 100,
+  ikk: 1, tinn: 3, panj: 5, chaali: 40,
+  // Odia
+  'ଏକ': 1, 'ଦୁଇ': 2, 'ତିନି': 3, 'ଚାରି': 4, 'ପାଞ୍ଚ': 5, 'ଛଅ': 6, 'ସାତ': 7, 'ଆଠ': 8, 'ନଅ': 9, 'ଦଶ': 10, 'ଶହେ': 100,
+  tini: 3, chari: 4, sahe: 100,
+  // Assamese
+  'চাৰি': 4, 'দহ': 10, 'এশ': 100,
+  // Urdu, Kashmiri, Sindhi (Perso-Arabic)
+  'ایک': 1, 'دو': 2, 'تین': 3, 'چار': 4, 'پانچ': 5, 'چھ': 6, 'سات': 7, 'آٹھ': 8, 'نو': 9, 'دس': 10,
+  'بیس': 20, 'تیس': 30, 'چالیس': 40, 'پچاس': 50, 'ساٹھ': 60, 'ستر': 70, 'اسی': 80, 'نوے': 90, 'سو': 100,
+  // Nepali
+  'दुई': 2, 'छ': 6, 'सय': 100, saya: 100,
   // Bengali script
   'এক': 1, 'দুই': 2, 'তিন': 3, 'চার': 4, 'পাঁচ': 5, 'ছয়': 6, 'সাত': 7, 'আট': 8, 'নয়': 9,
   'দশ': 10, 'একশো': 100,
@@ -84,7 +104,9 @@ const FRACTION_WORDS: Record<string, number> = {
 }
 const POINT_WORDS = new Set(['point', 'dot', 'dashamlav', 'दशमलव', 'पॉइंट'])
 
-const INDIC_DIGIT_BASES = [0x0966, 0x09e6, 0x0be6, 0x0c66, 0x0ce6] // Devanagari, Bengali, Tamil, Telugu, Kannada
+// Devanagari, Bengali/Assamese, Gurmukhi, Gujarati, Odia, Tamil, Telugu, Kannada, Malayalam,
+// Arabic-Indic and Extended (Urdu, Kashmiri, Sindhi), Ol Chiki (Santali), Meetei Mayek (Manipuri)
+const INDIC_DIGIT_BASES = [0x0966, 0x09e6, 0x0a66, 0x0ae6, 0x0b66, 0x0be6, 0x0c66, 0x0ce6, 0x0d66, 0x0660, 0x06f0, 0x1c50, 0xabf0]
 
 export function convertIndicDigits(text: string): string {
   let out = ''
