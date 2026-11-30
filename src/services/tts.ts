@@ -2,7 +2,7 @@
  * Spoken replies: Sarvam Bulbul TTS when a key is set, else the browser's speechSynthesis.
  * speak() resolves when speech has finished (or a safety timeout passes).
  */
-import { bcp47 } from '../config/languages'
+import { speechLang, voiceTag } from '../config/languages'
 import type { LangCode } from '../types'
 import { clipKey, type Voice } from '../lib/hash'
 import { sarvamKey } from './keys'
@@ -32,7 +32,7 @@ async function speakSarvam(text: string, lang: LangCode, key: string): Promise<b
       headers: { 'api-subscription-key': key, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         text: text.slice(0, 2400),
-        target_language_code: bcp47(lang),
+        target_language_code: voiceTag(lang),
         model: 'bulbul:v3',
         speaker: 'priya',
         pace: 1.05,
@@ -73,7 +73,7 @@ function speakBrowser(text: string, lang: LangCode): Promise<void> {
     const synth = window.speechSynthesis
     synth.cancel()
     const u = new SpeechSynthesisUtterance(text)
-    const tag = bcp47(lang)
+    const tag = voiceTag(lang)
     u.lang = tag
     const voice = pickVoice(tag)
     if (voice) u.voice = voice
@@ -148,10 +148,12 @@ export async function speakNurse(text: string): Promise<void> {
 }
 
 export async function speak(text: string, lang: LangCode): Promise<void> {
-  record('janam', lang, text)
+  // Clips are keyed by the language actually spoken (Urdu replies are spoken in Hindi).
+  const spoken = speechLang(lang)
+  record('janam', spoken, text)
   if (!text || muted) return
   stopSpeaking()
-  if (await playClip('janam', lang, text)) return
+  if (await playClip('janam', spoken, text)) return
   const key = sarvamKey()
   if (key && (await speakSarvam(text, lang, key))) return
   await speakBrowser(text, lang)
