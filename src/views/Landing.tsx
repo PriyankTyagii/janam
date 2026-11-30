@@ -4,8 +4,7 @@ import { BedCard } from '../components/BedCard'
 import { Logo } from '../components/Header'
 import { StatusIcon } from '../components/StatusChip'
 import { runDemo } from '../demo/demo'
-import { makeStressWard } from '../demo/stress'
-import { buildReport } from '../lib/report'
+import { LANGUAGES } from '../config/languages'
 import { continueAsGuest } from '../services/auth'
 import { EMPTY_FIELDS } from '../store/ward'
 import type { Patient, ReadingFields } from '../types'
@@ -32,17 +31,6 @@ function samplePatients(now: number): Patient[] {
       ],
     },
   ]
-}
-
-function Fact({ children }: { children: React.ReactNode }) {
-  return (
-    <li className="flex items-center gap-2 text-[15px] text-ink">
-      <span className="grid size-6 place-items-center rounded-full bg-brand-tint text-brand">
-        <svg viewBox="0 0 20 20" className="size-3.5" aria-hidden><path d="M5 10.5l3 3L15 7" stroke="currentColor" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
-      </span>
-      {children}
-    </li>
-  )
 }
 
 function Bubble({ who, children, tone = 'plain' }: { who: 'nurse' | 'janam'; children: React.ReactNode; tone?: 'plain' | 'ask' | 'alert' }) {
@@ -78,22 +66,34 @@ const STEPS = [
   },
 ]
 
-const HOSPITAL = [
-  ['Alerts that need a reply', 'Every alert stays open until a nurse says “dekh liya”. Unanswered ones are repeated and escalated.'],
-  ['Push to the on-call doctor', 'A notification on the doctor’s phone for every alert, and again if no one has acknowledged it in 10 minutes.'],
-  ['One board for many phones', 'Each nurse charts her own beds; the station board shows the whole ward, live.'],
-  ['Comfortable at 200 beds', 'Filter to the beds that need review, find any bed by number, or just say “Read bed 150”.'],
-  ['A shift report you can sign', 'Checks done on schedule, every alert with who acknowledged it and how fast, and every sentence Janam heard.'],
-  ['Runs on the phone', 'Charting, alerts and the partograph are worked out on the phone itself. Speech services and doctor alerts use the network when it is there.'],
+const ICON = 'size-6'
+const HOSPITAL: [string, string, React.ReactNode][] = [
+  ['Alerts that need a reply', 'Every alert stays open until a nurse says “dekh liya”. Unanswered ones are repeated aloud and escalated.',
+    <svg key="1" viewBox="0 0 24 24" className={ICON} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z" /><path d="M10 20.5a2 2 0 004 0" /></svg>],
+  ['Push to the on-call doctor', 'The doctor’s phone buzzes for every alert, again if no one acknowledges it in 10 minutes, and when it is handled.',
+    <svg key="2" viewBox="0 0 24 24" className={ICON} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5" /><path d="M11 18.5h2M3.5 9v6M20.5 9v6" /></svg>],
+  ['One board for many phones', 'Each nurse charts her own beds. The station board shows the whole ward live, for the nurses’ station or the doctor.',
+    <svg key="3" viewBox="0 0 24 24" className={ICON} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="13" rx="2" /><path d="M8 21h8M12 17v4M7 9h4M7 12.5h7" /></svg>],
+  ['Comfortable at 200 beds', 'Filter to the beds that need review, find any bed by number, or just say “Read bed 150”.',
+    <svg key="4" viewBox="0 0 24 24" className={ICON} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 18V8M3 14h18v4M21 14v-2.5A2.5 2.5 0 0018.5 9H11v5" /><circle cx="7" cy="11" r="2" /></svg>],
+  ['A shift report you can sign', 'Checks done on schedule, every alert with who acknowledged it and how fast, and every sentence Janam heard.',
+    <svg key="5" viewBox="0 0 24 24" className={ICON} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2.5H7a2 2 0 00-2 2v15a2 2 0 002 2h10a2 2 0 002-2V7.5z" /><path d="M14 2.5v5h5M9 13l2 2 4-4" /></svg>],
+  ['Works on the phone itself', 'Charting, alerts and the partograph are worked out on the device. Speech services and doctor alerts use the network when it is there.',
+    <svg key="6" viewBox="0 0 24 24" className={ICON} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5-7.5-9.5V6z" /><path d="M9 12l2 2 4-4" /></svg>],
 ]
+
+function Badge({ n, className = '' }: { n: number; className?: string }) {
+  return (
+    <span aria-hidden className={`absolute z-10 grid size-8 place-items-center rounded-full bg-brand text-[15px] font-bold text-brand-ink shadow-[0_6px_16px_-6px_rgba(36,31,107,0.6)] ring-4 ring-paper ${className}`}>
+      {n}
+    </span>
+  )
+}
 
 export function Landing() {
   const [auth, setAuth] = useState<null | 'signin' | 'signup'>(null)
   const [now] = useState(() => Date.now())
   const patients = samplePatients(now)
-  const [report] = useState(() => buildReport(makeStressWard(200, now), now))
-  const pct = report.checksDue ? `${Math.round((report.checksOnTime / report.checksDue) * 100)}%` : '–'
-  const median = report.medianAckMinutes === null ? '–' : `${Math.max(1, Math.round(report.medianAckMinutes))} min`
   const tryDemo = () => {
     continueAsGuest()
     setTimeout(() => void runDemo(), 50)
@@ -196,107 +196,158 @@ export function Landing() {
           </div>
         </section>
 
-        <section id="ward" className="mx-auto max-w-6xl scroll-mt-24 px-5 pb-20">
-          <div className="grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr]">
+        <section aria-label="Janam in numbers" className="mx-auto max-w-6xl px-5 pb-20">
+          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[28px] bg-line ring-1 ring-line md:grid-cols-4">
+            {[
+              ['22', 'Indian languages understood, mixed with English'],
+              ['0', 'keystrokes: made for gloved hands'],
+              ['200', 'beds on one ward, tested without a stutter'],
+              ['Seconds', 'for an alert to reach the doctor’s phone'],
+            ].map(([v, l]) => (
+              <div key={l} className="bg-paper px-5 py-5 sm:px-6 sm:py-6">
+                <dt className="sr-only">{l}</dt>
+                <dd className="num text-[1.8rem] font-bold leading-none text-brand sm:text-[2.2rem]">{v}</dd>
+                <dd className="mt-2 text-[14px] leading-snug text-ink-2">{l}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section id="ward" className="scroll-mt-24 bg-[linear-gradient(180deg,transparent,#f1effb_18%,#f1effb_82%,transparent)] py-20">
+          <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 lg:grid-cols-[0.85fr_1.15fr]">
             <div>
-              <h2 className="text-[2.2rem] font-bold leading-tight">The ward screen, as the nurse sees it</h2>
-              <p className="mt-4 max-w-[30rem] text-[1.05rem] leading-relaxed text-ink-2">
-                Every bed on one screen: how far labour has progressed against the WHO alert and action lines, the baby’s heart rate, contractions and BP, and what is due next. The bed that needs attention rises to the top and turns red.
+              <h2 className="text-[2.3rem] font-bold leading-tight">The ward screen, as the nurse sees it</h2>
+              <p className="mt-4 max-w-[30rem] text-[1.08rem] leading-relaxed text-ink-2">
+                Every woman in labour on one screen, worked out from what the nurse said. No forms, no menus.
               </p>
-              <ul className="mt-6 space-y-2.5">
-                <Fact>All 22 Indian languages, mixed with English</Fact>
-                <Fact>WHO partograph, alert and action lines</Fact>
-                <Fact>No typing, made for gloved hands</Fact>
-                <Fact>Doctor alerts and a signed shift report</Fact>
-              </ul>
+              <ol className="mt-8 space-y-6">
+                {[
+                  ['The bed in danger rises to the top', 'Red means review now, amber means watch closely. The reason is written on the card.'],
+                  ['A live partograph on every card', 'Each exam is plotted against the WHO alert and action lines, so slow labour shows at a glance.'],
+                  ['What is due next', 'Janam tracks the WHO schedule and names the check that is overdue, then asks for it aloud.'],
+                ].map(([t, b], k) => (
+                  <li key={t} className="flex gap-4">
+                    <span className="num grid size-8 shrink-0 place-items-center rounded-full bg-brand text-[15px] font-bold text-brand-ink">{k + 1}</span>
+                    <span>
+                      <span className="block text-[1.08rem] font-semibold">{t}</span>
+                      <span className="mt-1 block text-[15px] leading-relaxed text-ink-2">{b}</span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
             </div>
-            <div className="relative rounded-[30px] bg-brand-tint p-4 sm:p-5" aria-label="Janam ward screen">
+            <div className="relative -mx-2 rounded-[32px] bg-paper p-2.5 shadow-[0_30px_80px_-40px_rgba(36,31,107,0.45)] ring-1 ring-line sm:mx-0 sm:p-5" aria-label="Janam ward screen">
               <div className="mb-3 flex items-center justify-between px-1">
                 <span className="text-[15px] font-semibold">2 women in labour</span>
                 <span className="chip bg-crit text-white"><StatusIcon status="red" className="size-4" />1 needs review</span>
               </div>
               <div className="pointer-events-none grid gap-3 [&_a]:!transform-none" aria-hidden>
-                {patients.map((p) => (
-                  <BedCard key={p.id} p={p} now={now} />
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="how" className="bg-brand text-brand-ink">
-          <div className="mx-auto max-w-6xl px-5 py-20">
-            <h2 className="max-w-[30rem] text-[2.2rem] font-bold leading-tight">How a reading becomes a chart, a question and an alert</h2>
-            <ol className="mt-10 grid gap-5 md:grid-cols-3">
-              {STEPS.map((s, i) => (
-                <li key={s.title} className="rounded-[24px] bg-paper p-5 text-ink">
-                  <span className="num grid size-9 place-items-center rounded-full bg-brand-tint text-[16px] font-bold text-brand">{i + 1}</span>
-                  <h3 className="mt-4 text-[1.25rem] font-semibold">{s.title}</h3>
-                  <p className="mt-2 text-[15px] leading-relaxed text-ink-2">{s.body}</p>
-                  <div className="mt-4">{s.ui}</div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        <section id="hospitals" className="mx-auto max-w-6xl px-5 py-20">
-          <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
-            <div>
-              <h2 className="text-[2.2rem] font-bold leading-tight">Built for a whole hospital, not one phone</h2>
-              <p className="mt-4 max-w-[30rem] text-[1.05rem] leading-relaxed text-ink-2">
-                One nurse often watches three women at once. In a district hospital there are many nurses, many phones and one doctor on call. Janam keeps them on the same page.
-              </p>
-              <div className="card mt-8 grid grid-cols-2 gap-2 !rounded-[24px] bg-brand-tint p-3" aria-label="Shift report summary">
-                {[
-                  [String(report.women), 'women on the board'],
-                  [pct, 'checks on schedule'],
-                  [median, 'median time to acknowledge'],
-                  [String(report.openNow), 'alerts still open'],
-                ].map(([v, l]) => (
-                  <div key={l} className="rounded-2xl bg-paper px-4 py-3">
-                    <div className="num text-[1.6rem] font-semibold text-brand">{v}</div>
-                    <div className="text-[14px] text-ink-2">{l}</div>
+                {patients.map((p, k) => (
+                  <div key={p.id} className="relative">
+                    {k === 0 && <Badge n={1} className="-top-3 -left-3" />}
+                    {k === 0 && <Badge n={2} className="top-[4.5rem] -right-3" />}
+                    {k === 1 && <Badge n={3} className="-bottom-3 left-[9rem]" />}
+                    <BedCard p={p} now={now} />
                   </div>
                 ))}
               </div>
-              <p className="mt-2 text-[13px] text-ink-2">Live from Janam’s 200-bed test ward (sample data).</p>
             </div>
-            <ul className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
-              {HOSPITAL.map(([t, b]) => (
-                <li key={t} className="border-t-2 border-brand pt-4">
-                  <h3 className="text-[1.1rem] font-semibold">{t}</h3>
-                  <p className="mt-1.5 text-[15px] leading-relaxed text-ink-2">{b}</p>
-                </li>
-              ))}
-            </ul>
           </div>
         </section>
 
+        <section id="how" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-20">
+          <div className="max-w-[40rem]">
+            <h2 className="text-[2.3rem] font-bold leading-tight">From one sentence to a safer birth</h2>
+            <p className="mt-4 text-[1.08rem] leading-relaxed text-ink-2">What happens in the few seconds after a nurse speaks.</p>
+          </div>
+          <ol className="relative mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
+            <span aria-hidden className="absolute top-5 right-[16%] left-[16%] hidden h-0.5 bg-[linear-gradient(90deg,#8b5cf6,#ec4899)] opacity-40 md:block" />
+            {STEPS.map((st, k) => (
+              <li key={st.title} className="relative flex flex-col items-start md:items-center md:text-center">
+                <span className="num relative grid size-10 place-items-center rounded-full bg-paper text-[16px] font-bold text-brand ring-2 ring-[#8b5cf6]">{k + 1}</span>
+                <h3 className="mt-5 text-[1.25rem] font-semibold">{st.title}</h3>
+                <p className="mt-2 max-w-[22rem] text-[15px] leading-relaxed text-ink-2">{st.body}</p>
+                <div className="mt-5 w-full max-w-[22rem] text-left md:[&>div]:justify-center">{st.ui}</div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section id="languages" aria-labelledby="lang-title" className="mx-auto max-w-6xl px-5 py-20">
+          <div className="rounded-[32px] bg-[radial-gradient(70%_120%_at_0%_0%,#efeaff,transparent_60%),radial-gradient(60%_120%_at_100%_100%,#fdeef6,transparent_60%)] p-8 ring-1 ring-line sm:p-12">
+            <h2 id="lang-title" className="text-[2.3rem] font-bold leading-tight">Speaks the way India speaks</h2>
+            <p className="mt-4 max-w-[40rem] text-[1.08rem] leading-relaxed text-ink-2">
+              Nurses mix their own language with English medical words: “dhadkan 140, BP 120 by 80”. Janam understands all 22 scheduled languages that way, reads number words and local digits, and replies in the nurse’s language.
+            </p>
+            <ul className="mt-8 flex flex-wrap gap-2.5" aria-label="Languages">
+              {LANGUAGES.map((l) => (
+                <li key={l.code} lang={l.code} className="rounded-full bg-paper px-4 py-2 text-[16px] font-semibold text-ink shadow-[0_1px_0_rgba(36,31,107,0.06)] ring-1 ring-line">
+                  <bdi>{l.label}</bdi>
+                  {l.label !== l.english && <span className="ml-2 text-[13px] font-medium text-ink-2">{l.english}</span>}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-5 text-[13px] text-ink-2">Spoken replies in Manipuri and Santali are being translated; recognition works today.</p>
+          </div>
+        </section>
+
+        <section id="hospitals" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-20">
+          <div className="max-w-[40rem]">
+            <h2 className="text-[2.3rem] font-bold leading-tight">Built for a whole hospital, not one phone</h2>
+            <p className="mt-4 text-[1.08rem] leading-relaxed text-ink-2">
+              One nurse often watches three women at once. A district hospital has many nurses, many phones and one doctor on call. Janam keeps them on the same page.
+            </p>
+          </div>
+          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {HOSPITAL.map(([t, b, icon]) => (
+              <li key={t} className="rounded-[24px] bg-paper p-6 ring-1 ring-line transition-shadow hover:shadow-[0_18px_40px_-24px_rgba(36,31,107,0.4)]">
+                <span className="grid size-12 place-items-center rounded-2xl bg-brand-tint text-[#5b4bdb]">{icon}</span>
+                <h3 className="mt-4 text-[1.12rem] font-semibold">{t}</h3>
+                <p className="mt-1.5 text-[15px] leading-relaxed text-ink-2">{b}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <section className="px-5 pb-20">
-          <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 rounded-[32px] bg-brand px-8 py-12 text-brand-ink md:flex-row md:items-center md:justify-between">
-            <div>
-              <h2 className="text-[2rem] font-bold leading-tight">Bring Janam to your labour room</h2>
-              <p className="mt-2 max-w-[34rem] text-[1.05rem] opacity-90">Create an account for your ward, or watch a sample night shift first.</p>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <button type="button" className="btn !min-h-12 bg-paper !px-6 text-brand" onClick={() => setAuth('signup')}>Create your account</button>
-              <button type="button" className="btn !min-h-12 border !border-brand-ink/50 !px-6 text-brand-ink" onClick={tryDemo}>Try the demo shift</button>
+          <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[36px] bg-[linear-gradient(135deg,#241f6b_0%,#3b2f9e_55%,#6d3fc0_100%)] px-8 py-14 text-white sm:px-12">
+            <div aria-hidden className="pointer-events-none absolute -top-24 -right-16 size-80 rounded-full bg-[#ec4899]/25 blur-3xl" />
+            <div className="relative flex flex-col items-start gap-8 md:flex-row md:items-center md:justify-between">
+              <div className="flex flex-col items-start gap-5 sm:flex-row">
+                <Logo className="size-14" />
+                <div>
+                  <h2 className="text-[2rem] font-bold leading-tight">Bring Janam to your labour room</h2>
+                  <p className="mt-2 max-w-[32rem] text-[1.05rem] text-white/80">Create an account for your ward, or watch a sample night shift first. No microphone needed.</p>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <button type="button" className="btn !min-h-12 !rounded-full bg-white !px-7 text-brand hover:bg-white/90" onClick={() => setAuth('signup')}>Create your account</button>
+                <button type="button" className="btn !min-h-12 !rounded-full border !border-white/40 !px-7 text-white hover:bg-white/10" onClick={tryDemo}>Try the demo shift</button>
+              </div>
             </div>
           </div>
         </section>
       </main>
 
       <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-[14px] text-ink-2 md:flex-row md:items-end md:justify-between">
+        <div className="mx-auto grid max-w-6xl gap-8 px-5 py-10 text-[14px] text-ink-2 md:grid-cols-[1.4fr_1fr_1fr]">
           <div className="space-y-3">
-            <img src="./brand/janam-logo.png" alt="Janam maternal care" width={128} height={118} className="h-24 w-auto" />
-            <p>Documentation and alert aid. Clinical decisions remain with the care provider.</p>
+            <img src="./brand/janam-logo.png" alt="Janam maternal care" width={128} height={118} className="h-20 w-auto" />
+            <p className="max-w-[26rem]">Documentation and alert aid. Clinical decisions remain with the care provider.</p>
           </div>
-          <p>
-            Built hands-free with Wispr Flow for India Runs on Voice.{' '}
-            <a className="font-semibold text-brand underline" href="https://github.com/PriyankTyagii/janam">Source on GitHub</a>
-          </p>
+          <nav aria-label="Product" className="flex flex-col gap-2">
+            <span className="font-semibold text-ink">Product</span>
+            <a className="hover:text-ink" href="#ward">The ward screen</a>
+            <a className="hover:text-ink" href="#how">How it works</a>
+            <a className="hover:text-ink" href="#languages">Languages</a>
+            <a className="hover:text-ink" href="#hospitals">For hospitals</a>
+          </nav>
+          <nav aria-label="Project" className="flex flex-col gap-2">
+            <span className="font-semibold text-ink">Project</span>
+            <button type="button" className="text-left hover:text-ink" onClick={tryDemo}>Try the demo shift</button>
+            <a className="hover:text-ink" href="https://github.com/PriyankTyagii/janam">Source on GitHub</a>
+            <span>Built hands-free with Wispr Flow for India Runs on Voice.</span>
+          </nav>
         </div>
       </footer>
 
