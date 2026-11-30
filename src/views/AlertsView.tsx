@@ -1,7 +1,7 @@
 import { StatusIcon } from '../components/StatusChip'
 import { respond } from '../engine/voice'
 import { clockTime, useNow } from '../hooks'
-import { phrase } from '../config/languages'
+import { phraseReply } from '../config/languages'
 import { notifyConfigured } from '../services/notify'
 import { settings } from '../store/settings'
 import { acknowledgeBed, openAlerts, useWard } from '../store/ward'
@@ -36,7 +36,7 @@ function Row({ a, now, open }: { a: AlertEvent; now: number; open: boolean }) {
           data-testid={`ack-${a.bed}`}
           onClick={() => {
             acknowledgeBed(a.bed)
-            void respond({ say: phrase(settings.get().lang, 'ackDone', { b: a.bed }), kind: 'ok', acknowledgedBed: a.bed })
+            void respond({ ...phraseReply(settings.get().lang, 'ackDone', { b: a.bed }), kind: 'ok', acknowledgedBed: a.bed })
           }}
         >
           Acknowledge

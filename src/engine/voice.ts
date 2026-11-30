@@ -1,7 +1,7 @@
 /**
  * Voice controller: wake word -> beep -> capture -> STT -> engine -> spoken reply.
  */
-import { phrase } from '../config/languages'
+import { phraseReply } from '../config/languages'
 import { CLINICAL_RULES as R } from '../config/clinicalRules'
 import { clock } from '../lib/clock'
 import { dueFlags } from '../lib/partograph'
@@ -41,7 +41,7 @@ export async function respond(reply: Reply) {
   if (reply.kind === 'alert') beep('alert')
   const wasRunning = wake.running
   wake.pause()
-  await speak(reply.say, settings.get().lang)
+  await speak(reply.speech ?? reply.say, settings.get().lang)
   if (wasRunning) wake.resume()
   patchUI({ phase: idlePhase() })
 }
@@ -140,11 +140,11 @@ export function startReminders(): () => void {
       const lang = settings.get().lang
       if (due.fhrDue && now - (p.lastReminder.fhr ?? 0) > gap) {
         markReminder(p.id, 'fhr', now)
-        await respond({ say: phrase(lang, 'reminderFhr', { b: p.bed }), kind: 'info' })
+        await respond({ ...phraseReply(lang, 'reminderFhr', { b: p.bed }), kind: 'info' })
       }
       if (due.dilationDue && now - (p.lastReminder.dil ?? 0) > gap) {
         markReminder(p.id, 'dil', now)
-        await respond({ say: phrase(lang, 'reminderDil', { b: p.bed }), kind: 'info' })
+        await respond({ ...phraseReply(lang, 'reminderDil', { b: p.bed }), kind: 'info' })
       }
     }
   }
@@ -181,7 +181,7 @@ export function startAlertWatcher(): () => void {
         }
         if (sinceRepeat >= R.alertRepeatMinutes && ui.get().phase !== 'speaking' && ui.get().phase !== 'listening') {
           patchAlert(a.id, { lastRepeatReal: now })
-          await respond({ say: phrase(settings.get().lang, 'unacked', { b: a.bed, msg: a.message }), kind: 'alert' })
+          await respond({ ...phraseReply(settings.get().lang, 'unacked', { b: a.bed, msg: a.message }), kind: 'alert' })
         }
       }
     } finally {

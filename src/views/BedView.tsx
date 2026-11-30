@@ -4,7 +4,7 @@ import { ago, clockTime, useNow } from '../hooks'
 import { evaluateAlerts, patientStatus } from '../lib/alerts'
 import { activeStart, hoursSince, lastCheck, lineStatus } from '../lib/partograph'
 import { fmtNum } from '../lib/summary'
-import { phrase } from '../config/languages'
+import { phraseReply } from '../config/languages'
 import { respond } from '../engine/voice'
 import { settings } from '../store/settings'
 import { patchUI } from '../store/ui'
@@ -95,7 +95,7 @@ export function BedView({ id }: { id: string }) {
                 className="btn btn-primary"
                 onClick={() => {
                   acknowledgeBed(p.bed)
-                  void respond({ say: phrase(settings.get().lang, 'ackDone', { b: p.bed }), kind: 'ok', acknowledgedBed: p.bed })
+                  void respond({ ...phraseReply(settings.get().lang, 'ackDone', { b: p.bed }), kind: 'ok', acknowledgedBed: p.bed })
                 }}
               >
                 Acknowledge alert
