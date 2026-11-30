@@ -22,14 +22,15 @@ page.on('pageerror', (e) => errors.push(e.message))
 // An outside API rate-limiting us (429) is handled by the app's fallback; it is not an app error.
 page.on('console', (m) => m.type() === 'error' && !/status of 429/.test(m.text()) && errors.push(m.text()))
 
-await page.goto(`${BASE}?mute=1&guest=1#/`)
-await page.evaluate(() => localStorage.clear())
+await page.goto(`${BASE}?mute=1#/`)
+await page.evaluate(() => { localStorage.clear(); sessionStorage.clear() })
 await page.reload()
-await page.getByTestId('disclaimer').waitFor()
-ok('app loaded, disclaimer visible')
 
-// ---- Demo mode ----
-await page.getByTestId('run-demo').click()
+// ---- Demo mode: started from the landing page, the only place it is offered ----
+await page.getByTestId('try-demo').click()
+await page.getByTestId('disclaimer').waitFor()
+ok('landing "Try the demo shift" opens the app, disclaimer visible')
+if (await page.getByTestId('run-demo').count()) fail('the ward should not offer a demo button')
 await page.getByTestId('bed-card-1').waitFor({ timeout: 15000 })
 ok('demo admitted Bed 1')
 
@@ -72,7 +73,7 @@ if (!/Retracted/.test(alertLog) || !/fetal|action line/i.test(alertLog)) fail(`r
 else ok('demo ends on the shift report, with the undone fever alert shown as retracted')
 
 // Chart view for Bed 2
-await page.goto(`${BASE}?mute=1&guest=1#/`)
+await page.evaluate(() => { location.hash = "#/" })
 await page.getByTestId('bed-card-2').click()
 await page.getByTestId('bed-view').waitFor()
 const marks = await page.locator('[data-testid="partograph-chart"] .recharts-scatter-symbol, [data-testid="partograph-chart"] .recharts-symbols').count()
@@ -84,7 +85,7 @@ if (!/action line/i.test(lineStatus ?? '')) fail(`line status: ${lineStatus}`)
 else ok('chart reports the action line')
 await page.screenshot({ path: `${SHOTS}/partograph.png`, fullPage: true })
 
-await page.goto(`${BASE}?mute=1&guest=1#/`)
+await page.evaluate(() => { location.hash = "#/" })
 await page.waitForSelector('[data-testid="bed-card-2"][data-status="red"]', { timeout: 10000 })
 ok('Bed 2 card is red on the ward')
 if ((await page.getByTestId('bed-card-1').getAttribute('data-status')) !== 'green') fail('Bed 1 should end on track (green)')
@@ -145,7 +146,7 @@ await page.getByTestId('print-view').waitFor()
 ok('printable partograph opens')
 
 // ---- Alert lifecycle: badge, acknowledge by voice ----
-await page.goto(`${BASE}?mute=1&guest=1#/`)
+await page.evaluate(() => { location.hash = "#/" })
 await page.getByLabel('Settings').click()
 await page.getByTestId('nurse-name').fill('Sister Meena')
 await page.keyboard.press('Escape')
@@ -154,7 +155,7 @@ await say('skip')
 await say('bed 120 dhadkan 178')
 await page.locator('[data-testid="alert-badge"]:visible').waitFor()
 ok(`alert badge shows ${await page.locator('[data-testid="alert-badge"]:visible').textContent()} open`)
-await page.goto(`${BASE}?mute=1&guest=1#/alerts`)
+await page.evaluate(() => { location.hash = "#/alerts" })
 await page.getByTestId('open-alert-120').waitFor()
 ok('3-digit bed 120 alert listed on the Alerts screen')
 r = await say('bed 120 dekh liya')
@@ -164,7 +165,7 @@ if (await page.getByTestId('alert-badge').count()) fail('badge should clear afte
 else ok('alert badge cleared')
 
 // ---- Shift report: accountability ----
-await page.goto(`${BASE}?mute=1&guest=1#/report`)
+await page.evaluate(() => { location.hash = "#/report" })
 await page.getByTestId('report-view').waitFor()
 const alertRow = await page.getByTestId('alert-table').textContent()
 if (!/120/.test(alertRow) || !/Sister Meena/.test(alertRow)) fail(`report alert table missing bed 120 / nurse: ${alertRow.slice(0, 200)}`)
