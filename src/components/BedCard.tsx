@@ -16,7 +16,7 @@ function Vital({ label, value, unit, low, flagged }: { label: string; value: str
     <div className={`min-w-0 rounded-2xl px-3 py-2.5 ${flagged ? 'bg-crit-tint' : 'bg-raised'}`}>
       <div className="text-[13px] font-medium text-ink-2">{label}</div>
       <div
-        className={`num mt-0.5 truncate text-[1.45rem] font-semibold leading-tight ${flagged ? 'text-crit' : ''} ${low ? 'low-conf' : ''}`}
+        className={`num mt-0.5 truncate text-[clamp(1.15rem,5.2vw,1.45rem)] font-semibold leading-tight ${flagged ? 'text-crit' : ''} ${low ? 'low-conf' : ''}`}
         title={low ? 'Low confidence: please verify' : undefined}
       >
         {value ?? <span className="text-ink-2/50">–</span>}
