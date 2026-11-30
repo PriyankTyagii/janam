@@ -3,10 +3,8 @@ import { BedCard } from '../components/BedCard'
 import { BedRow } from '../components/BedRow'
 import { dueChecks } from '../lib/checks'
 import { StatusIcon } from '../components/StatusChip'
-import { runDemo } from '../demo/demo'
 import { processTranscript } from '../engine/voice'
 import { clockTime, useNow } from '../hooks'
-import { clock } from '../lib/clock'
 import { patientStatus, type Status } from '../lib/alerts'
 import { useUI } from '../store/ui'
 import { useWard } from '../store/ward'
@@ -60,10 +58,8 @@ export function WardView() {
         ? 'Keep a close eye on the amber beds.'
         : 'Every bed is on track.'
 
-  const demoButton = !clock.isVirtual && !ui.demo.running
-
   if (active.length === 0 && delivered.length === 0) {
-    return <EmptyWard now={now} demoButton={demoButton} />
+    return <EmptyWard now={now} />
   }
 
   return (
@@ -84,12 +80,6 @@ export function WardView() {
                 <Count status="amber" n={counts.amber} label="Watch closely" />
                 <Count status="green" n={counts.green} label="On track" />
               </div>
-            )}
-            {demoButton && (
-              <button type="button" data-testid="run-demo" onClick={() => void runDemo()} className="btn btn-primary !rounded-full self-start md:self-end">
-                <svg viewBox="0 0 20 20" className="size-4" aria-hidden><path d="M6 4.5v11l9-5.5z" fill="currentColor" /></svg>
-                Run demo shift
-              </button>
             )}
           </div>
         </div>
@@ -250,7 +240,7 @@ const STEP_ICONS = [
   <svg key="c" viewBox="0 0 24 24" className="size-5" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19V5M4 19h16" /><path d="M7 15l4-4 3 2 5-6" /></svg>,
 ]
 
-function EmptyWard({ now, demoButton }: { now: number; demoButton: boolean }) {
+function EmptyWard({ now }: { now: number }) {
   return (
     <div className="space-y-6" data-testid="empty-ward">
       <section className="relative overflow-hidden rounded-[32px] bg-[radial-gradient(70%_120%_at_0%_0%,var(--brand-tint),transparent_65%),radial-gradient(60%_100%_at_100%_100%,color-mix(in_srgb,#ec4899_10%,transparent),transparent_60%)] p-6 ring-1 ring-line sm:p-8" aria-labelledby="ward-title">
@@ -262,12 +252,6 @@ function EmptyWard({ now, demoButton }: { now: number; demoButton: boolean }) {
               Say <span className="font-semibold text-ink">“Janam”</span> and the reading. Janam starts the partograph, confirms aloud and asks for anything missing.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              {demoButton && (
-                <button type="button" data-testid="run-demo" onClick={() => void runDemo()} className="btn btn-primary !min-h-12 !rounded-full !px-6">
-                  <svg viewBox="0 0 20 20" className="size-4" aria-hidden><path d="M6 4.5v11l9-5.5z" fill="currentColor" /></svg>
-                  Run demo shift
-                </button>
-              )}
               <span className="flex items-center gap-2 text-[14px] text-ink-2">
                 <span className="size-2 rounded-full bg-ok" aria-hidden /> Listening for “Janam”, or tap the mic below
               </span>
