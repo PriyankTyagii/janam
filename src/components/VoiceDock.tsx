@@ -63,12 +63,12 @@ export function VoiceDock() {
             </span>
           </div>
           {ui.heard && (
-            <p className="truncate text-[15px] text-ink-2" data-testid="heard">
+            <p dir="auto" className="truncate text-[15px] text-ink-2" data-testid="heard">
               <span className="sr-only">Heard: </span>“{ui.heard}”
             </p>
           )}
           {ui.reply ? (
-            <p className={`line-clamp-2 text-[1.05rem] font-semibold leading-snug ${replyTone}`} data-testid="reply">
+            <p dir="auto" className={`line-clamp-2 text-[1.05rem] font-semibold leading-snug ${replyTone}`} data-testid="reply">
               {ui.reply}
             </p>
           ) : (
