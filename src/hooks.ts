@@ -80,7 +80,7 @@ export function useThemeColors(forceLight = false): ThemeColors {
   }, [theme])
   if (forceLight) {
     return {
-      ink: '#12292b', ink2: '#586d6e', line: '#e0e8e6', grid: '#edf2f1', data: '#0b7a55', ok: '#16794a',
+      ink: '#1c1a3f', ink2: '#5e5c7a', line: '#e3e2ef', grid: '#efeef7', data: '#241f6b', ok: '#16794a',
       watch: '#9a5800', watchLine: '#e3961a', crit: '#c42a1f', paper: '#ffffff',
     }
   }

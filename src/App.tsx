@@ -47,7 +47,7 @@ function WardApp() {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', s.theme === 'dark')
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', s.theme === 'dark' ? '#0D1C1E' : '#F4F7F6')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', s.theme === 'dark' ? '#121127' : '#FFFFFF')
   }, [s.theme])
 
   useEffect(() => {

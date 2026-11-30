@@ -4,23 +4,23 @@
 
 /*
  * Janam design system.
- * Day (default): fresh off-white ground, white cards, deep-green brand.
+ * Day (default): white ground, white cards, the logo's deep navy as the brand, soft violet tints.
  * Night: deep teal ink for night shifts (opt-in in Settings).
  * Status colours (ok / watch / crit) are reserved for clinical state and always
  * ship with an icon and a label, never colour alone.
  */
 :root,
 .light-sheet {
-  --bg: #f4f7f6;
+  --bg: #f6f6fb;
   --paper: #ffffff;
-  --raised: #eef3f2;
-  --ink: #12292b;
-  --ink-2: #586d6e;
-  --line: #e0e8e6;
-  --grid: #edf2f1;
-  --data: #0b7a55;
+  --raised: #f0eff8;
+  --ink: #1c1a3f;
+  --ink-2: #5e5c7a;
+  --line: #e3e2ef;
+  --grid: #efeef7;
+  --data: #241f6b;
   --brand-ink: #ffffff;
-  --brand-tint: #e4f4ec;
+  --brand-tint: #eeedfa;
   --ok: #16794a;
   --ok-tint: #e5f5ec;
   --watch: #9a5800;
@@ -28,22 +28,22 @@
   --watch-tint: #fff3df;
   --crit: #c42a1f;
   --crit-tint: #fff0ee;
-  --focus: #0b7a55;
-  --shadow: 0 1px 2px rgb(18 41 43 / 0.05), 0 8px 24px -12px rgb(18 41 43 / 0.12);
+  --focus: #5b4bdb;
+  --shadow: 0 1px 2px rgb(28 26 63 / 0.05), 0 8px 24px -12px rgb(28 26 63 / 0.14);
   color-scheme: light;
 }
 
 .dark {
-  --bg: #0d1c1e;
-  --paper: #132729;
-  --raised: #1a3134;
-  --ink: #e9f2f0;
-  --ink-2: #9fb5b2;
-  --line: #264244;
-  --grid: #1a3134;
-  --data: #4cd39b;
-  --brand-ink: #05231a;
-  --brand-tint: #123a2c;
+  --bg: #121127;
+  --paper: #1a1935;
+  --raised: #232245;
+  --ink: #eeedfa;
+  --ink-2: #a9a7c7;
+  --line: #2f2d55;
+  --grid: #232245;
+  --data: #aea6ff;
+  --brand-ink: #15123d;
+  --brand-tint: #26235a;
   --ok: #4cc98a;
   --ok-tint: #12322a;
   --watch: #f2b648;
@@ -51,7 +51,7 @@
   --watch-tint: #33290f;
   --crit: #ff6b62;
   --crit-tint: #3a1b1c;
-  --focus: #4cd39b;
+  --focus: #aea6ff;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.3);
   color-scheme: dark;
 }
@@ -72,6 +72,7 @@
   --color-ok: var(--ok);
   --color-ok-tint: var(--ok-tint);
   --color-watch: var(--watch);
+  --color-watch-line: var(--watch-line);
   --color-watch-tint: var(--watch-tint);
   --color-crit: var(--crit);
   --color-crit-tint: var(--crit-tint);
@@ -213,8 +214,8 @@ h1, h2, h3 {
 
 @media print {
   .dark {
-    --bg: #ffffff; --paper: #ffffff; --raised: #eef3f2; --ink: #12292b; --ink-2: #586d6e; --line: #e0e8e6;
-    --grid: #edf2f1; --data: #0b7a55; --brand-tint: #e4f4ec; --ok: #16794a; --ok-tint: #e5f5ec; --watch: #9a5800;
+    --bg: #ffffff; --paper: #ffffff; --raised: #f0eff8; --ink: #1c1a3f; --ink-2: #5e5c7a; --line: #e3e2ef;
+    --grid: #efeef7; --data: #241f6b; --brand-tint: #eeedfa; --ok: #16794a; --ok-tint: #e5f5ec; --watch: #9a5800;
     --watch-tint: #fff3df; --crit: #c42a1f; --crit-tint: #fff0ee; color-scheme: light;
   }
   html { font-size: 12px; }
