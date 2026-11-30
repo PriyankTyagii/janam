@@ -142,6 +142,13 @@ export function extractRules(transcript: string): Extraction {
     bpSys = num(bp, 1)
     bpDia = num(bp, 2)
     t = t.replace(bp[0], ' ')
+  } else {
+    // "BP 130" on its own: the systolic. The engine then asks "130 by what?"
+    const sysOnly = lastMatch(t, new RegExp(`(?:${BP_WORDS})${SEP}(\\d{2,3})(?!\\s*(?:${BY_WORDS})?\\s*\\d)`, 'i'))
+    if (sysOnly) {
+      bpSys = num(sysOnly, 1)
+      t = t.replace(sysOnly[0], ' ')
+    }
   }
 
   // Temperature (°F converted to °C).

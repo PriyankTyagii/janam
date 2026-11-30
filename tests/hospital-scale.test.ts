@@ -25,3 +25,12 @@ describe('hospital-scale parsing', () => {
     expect(extractBed('teesra bed')).toBe(3)
   })
 })
+
+describe('BP without the second number', () => {
+  it('reads a lone BP as systolic so the engine can ask for the diastolic', () => {
+    const x = extractRules('bed 1 BP 130')
+    expect(x.bp_systolic).toBe(130)
+    expect(x.bp_diastolic).toBeNull()
+    expect(extractRules('bed 1 BP 130 by 85').bp_diastolic).toBe(85)
+  })
+})
